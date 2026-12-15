@@ -1386,6 +1386,19 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/
 	box-shadow: 0 0 0 1px var(--freshtiles-accent-line), var(--freshtiles-shadow);
 }
 
+/* Ein offenes Menü (Labels, Teilen) ragt über die Kachel hinaus, die Ecken rundet
+ * so lange das Bild selbst. Ohne translate, sonst füllte .dropdown-close
+ * (position: fixed, schließt beim Klick daneben) nur die Kachel */
+#stream.normal .flux:has(.flux_header .dropdown-target:target) {
+	z-index: 30;
+	overflow: visible;
+	translate: none;
+}
+
+#stream.normal .flux:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
+	border-radius: var(--freshtiles-radius) var(--freshtiles-radius) 0 0;
+}
+
 #stream.normal .flux .flux_header {
 	display: grid;
 	flex: 1;
@@ -1717,6 +1730,12 @@ html:has(#stream.normal > .flux.active) {
 
 #stream.normal > .flux.active > .flux_content > footer .bottom > .item {
 	padding: 0;
+}
+
+/* Ohne feste Lage säße das Menü mittig auf dem Knopf: align-items gilt auch für
+   absolut gesetzte Kinder. Oben wäre es dann abgeschnitten. */
+#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-menu {
+	top: 100%;
 }
 
 /* Datum und Link stehen rechts, gleich ob beide eingeschaltet sind */
@@ -2323,6 +2342,10 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail:is(.square, .portrait) {
 		aspect-ratio: var(--freshtiles-thumb-ratio);
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
+		border-radius: 0 var(--freshtiles-radius) var(--freshtiles-radius) 0;
 	}
 
 	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
