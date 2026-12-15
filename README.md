@@ -1,0 +1,100 @@
+# FreshTiles
+
+A theme for [FreshRSS](https://github.com/FreshRSS/FreshRSS): your feeds as a
+masonry grid of tiles, articles in a reading pane that slides in from the side.
+Dark and light.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="screenshots/grid-light.webp">
+  <img src="screenshots/grid-dark.webp" alt="Article grid with a large feature tile and smaller tiles next to it">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="screenshots/reader-light.webp">
+  <img src="screenshots/reader-dark.webp" alt="Reading pane with an open article over the dimmed grid">
+</picture>
+
+<img src="screenshots/mobile-light.webp" alt="Single-column layout on a phone" width="300">
+
+## Features
+
+- Tiles are as tall as their content and stay in chronological order, row by row.
+  The first article of a day becomes a wide feature tile if its image is large
+  enough.
+- Articles open in a reading pane with a progress line. Close it with Esc, the
+  × button or a click next to it; the arrows go to the previous and next article.
+- Filters, feeds, categories and labels switch without reloading the page.
+- Dark and light variant, following the system setting.
+- Relative times, with the full date as a tooltip.
+- Single-column layout on small screens.
+- Right-to-left layout for Hebrew and Persian.
+- Without JavaScript you still get a regular tile grid.
+
+## Requirements
+
+Built for and tested with **FreshRSS 1.30.0**, in Chrome and Firefox 159. Safari
+is untested.
+
+Switching without a reload relies on internals of FreshRSS’ `main.js`. If a later
+version changes them, the page loads normally instead and the browser console
+says why.
+
+## Installation
+
+The theme belongs in `p/themes/freshtiles` of your FreshRSS installation.
+
+```sh
+cd /path/to/FreshRSS/p/themes
+git clone https://github.com/0xfrnk/freshtiles.git
+```
+
+With Docker, clone it anywhere and mount it into the container. The themes folder
+depends on the image:
+
+```yaml
+volumes:
+  # freshrss/freshrss
+  - ./freshtiles:/var/www/FreshRSS/p/themes/freshtiles:ro
+  # lscr.io/linuxserver/freshrss
+  - ./freshtiles:/app/www/p/themes/freshtiles:ro
+```
+
+Then choose “FreshTiles” under *Configuration → Display → Theme*. To update, run
+`git pull` in the theme folder.
+
+## Settings
+
+All options under *Configuration → Display* work. A few notes:
+
+- **Automatic dark mode:** “Auto” follows the system, “No” keeps the theme dark.
+- **Thumbnail:** landscape is 16:9, square 1:1, portrait 3:4. Below a window width
+  of 1600 px the feature tile is always 2:1.
+- **Content width** applies to the reading pane and the reader view.
+- **Language:** the theme’s own labels exist in English and German; all other
+  languages fall back to English.
+
+To turn off switching without a reload, run
+`localStorage.setItem('freshtiles-nav', 'off')` in the browser console, and
+`localStorage.removeItem('freshtiles-nav')` to turn it back on.
+
+## Customising
+
+Colours, radii, spacing and transition times are CSS variables named `--freshtiles-*`
+at the top of `freshtiles.css`. Colours are pairs, `light-dark(light, dark)`; the
+accent is `--freshtiles-accent`.
+
+`freshtiles.rtl.css` is generated. Rebuild it after every change to
+`freshtiles.css`:
+
+```sh
+npx rtlcss@4.3.0 freshtiles.css freshtiles.rtl.css
+```
+
+Code comments are in German.
+
+## License
+
+[AGPL-3.0](LICENSE), like FreshRSS. Copyright © 2026 0xfrnk.
+
+The icons in `masks/` are taken from or modelled on [Lucide](https://lucide.dev),
+see [masks/LICENSE.txt](masks/LICENSE.txt).

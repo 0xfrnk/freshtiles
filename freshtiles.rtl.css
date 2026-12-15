@@ -1,0 +1,2473 @@
+@charset "UTF-8";
+
+/*
+ * FreshTiles – Theme für FreshRSS, dunkel und hell.
+ * Baut nur auf dem Grundgerüst frss.css auf (Anordnung, Dropdown-Mechanik);
+ * alles Sichtbare kommt von hier. freshtiles.js ergänzt das versetzte Raster, die
+ * Aufmacher-Kacheln, den Seitentitel, relative Zeiten und das Schließen des
+ * Lesebereichs; ohne Skript bleibt ein gleichmäßiges Raster.
+ *
+ * Aufbau am Desktop: Seitenleiste bleibt beim Scrollen stehen, die
+ * Werkzeugleiste mit Seitentitel heftet sich oben an, darunter das
+ * Kachelraster. Ein geöffneter Artikel gleitet als Lesebereich von rechts
+ * über das abgedunkelte Raster.
+ *
+ * Farben stehen paarweise als light-dark(hell, dunkel); welcher Wert gilt,
+ * bestimmt color-scheme. FreshRSS setzt .darkMode_auto, wenn „Automatischer
+ * Dunkel-Modus“ auf „Automatisch“ steht: Dann folgt FreshTiles dem System, sonst
+ * bleibt es dunkel.
+ *
+ * freshtiles.rtl.css (Hebräisch, Persisch) ist aus dieser Datei erzeugt, siehe README;
+ * die Angaben in rtl-Kommentaren setzt rtlcss dort ein.
+ */
+
+:root {
+	color-scheme: dark;
+
+	/* Flächen, von hinten nach vorn */
+	--freshtiles-bg: light-dark(#f1f3f6, #1a1d23);
+	--freshtiles-sidebar: light-dark(#f9fafb, #1e2128);
+	--freshtiles-surface: light-dark(#fff, #23272f);
+	--freshtiles-surface-2: light-dark(#e8ebf0, #2b3039);
+	--freshtiles-surface-3: light-dark(#dce1e8, #353b46);
+	/* Grundton für Linien, Schatten und Abdunklung der hellen Variante */
+	--freshtiles-ink: 20 28 40;
+	/* Schwebendes über allem: Menüs, Meldungen */
+	--freshtiles-surface-pop: light-dark(var(--freshtiles-surface), var(--freshtiles-surface-2));
+	--freshtiles-border: light-dark(rgb(var(--freshtiles-ink) / .1), rgb(255 255 255 / .08));
+	--freshtiles-border-strong: light-dark(rgb(var(--freshtiles-ink) / .18), rgb(255 255 255 / .14));
+	--freshtiles-text: light-dark(#1f2530, #d8dce3);
+	--freshtiles-text-soft: light-dark(#39414e, #c4cad3);
+	--freshtiles-text-muted: light-dark(#545d6c, #99a1ae);
+	--freshtiles-text-faint: light-dark(#5f6877, #7b8393);
+	--freshtiles-accent: light-dark(#186672, #93cbd3);
+	/* Akzent als Text/Icon; hebt er sich vom Grund zu wenig ab, hier eine eigene Variante eintragen */
+	--freshtiles-accent-text: var(--freshtiles-accent);
+	--freshtiles-accent-soft: color-mix(in srgb, var(--freshtiles-accent) 16%, transparent);
+	--freshtiles-accent-hover: color-mix(in srgb, var(--freshtiles-accent) 85%, light-dark(#000, #fff));
+	/* Akzent als Rahmen/Linie */
+	--freshtiles-accent-line: color-mix(in srgb, var(--freshtiles-accent) 55%, transparent);
+	/* Schrift auf Akzentflächen */
+	--freshtiles-on-accent: light-dark(#fff, var(--freshtiles-bg));
+	--freshtiles-star: light-dark(#b27600, #f5b942);
+	--freshtiles-success: light-dark(#1b7042, #7fd1a0);
+	--freshtiles-warning: light-dark(#855800, var(--freshtiles-star));
+	--freshtiles-danger: light-dark(#b92d39, #f07178);
+
+	--freshtiles-radius: 16px;
+	--freshtiles-radius-md: 12px;
+	--freshtiles-radius-sm: 9px;
+	--freshtiles-radius-pill: 999px;
+	--freshtiles-shadow: 0 1px 2px light-dark(rgb(var(--freshtiles-ink) / .08), rgb(0 0 0 / .35));
+	--freshtiles-shadow-hover: 0 18px 36px -20px light-dark(rgb(var(--freshtiles-ink) / .35), rgb(0 0 0 / .95));
+	--freshtiles-shadow-pop: 0 16px 40px -12px light-dark(rgb(var(--freshtiles-ink) / .3), rgb(0 0 0 / .8));
+	/* Schatten nach links für Lesebereich und Seitenpanel */
+	--freshtiles-shadow-drawer-x: 30px;
+	--freshtiles-shadow-drawer: var(--freshtiles-shadow-drawer-x) 0 80px -30px light-dark(rgb(var(--freshtiles-ink) / .4), rgb(0 0 0 / .9));
+	/* Milchglas für angeheftete Leisten */
+	--freshtiles-glass: blur(16px) saturate(1.4);
+	/* Filter kennen kein light-dark(); die hellen Werte stehen im Block darunter */
+	--freshtiles-logo-filter: brightness(0) invert(.9);
+	--freshtiles-logo-filter-hover: brightness(0) invert(1);
+	--freshtiles-read-image-filter: saturate(.5) brightness(.72);
+
+	--freshtiles-font: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+	--freshtiles-font-display: Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+	--freshtiles-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
+
+	/* Variable aus frss.css; bestimmt auch Kopfzeile und #nav_entries */
+	--width-aside: 17.5rem;
+	--freshtiles-header-h: 3.5rem;
+	--freshtiles-bar-h: 3.75rem;
+	/* Höchstens so lange bleibt der Inhalt beim Seitenaufbau verborgen */
+	--freshtiles-hold: 1s;
+	--freshtiles-control-height: 2.25rem;
+	--freshtiles-gap: 1.1rem;
+	--freshtiles-card-min: 18.5rem;
+	--freshtiles-card-pad: 1.1rem;
+	/* Größte Breite des Rasters auf großen Bildschirmen */
+	--freshtiles-page-max: 118rem;
+	--freshtiles-icon-pad: .45rem;
+	/* Rasterzeile des versetzten Layouts; muss zu ROW in freshtiles.js passen */
+	--freshtiles-row: 4px;
+	/* Breite des Artikelinhalts bei „Inhaltsbreite: Mittel“ und Bildformat „Querformat“;
+	 * die übrigen Stufen stehen bei den Kacheln und beim Artikeltext */
+	--freshtiles-content-w: 46rem;
+	--freshtiles-thumb-ratio: 16 / 9;
+	--freshtiles-reader-btn: 2.4rem;
+	--freshtiles-reader-gap: .35rem;
+
+	--freshtiles-ease: cubic-bezier(.2, .8, .2, 1);
+	--freshtiles-fast: .15s;
+	--freshtiles-slow: .3s;
+
+	/* Icons, die außerhalb von img.icon gebraucht werden */
+	--freshtiles-icon-close: url("masks/close.svg");
+	--freshtiles-icon-check: url("masks/check.svg");
+	--freshtiles-icon-arrow-up: url("masks/arrow-up.svg");
+	--freshtiles-icon-done: url("masks/done.svg");
+	--freshtiles-icon-up: url("masks/up.svg");
+	--freshtiles-icon-down: url("masks/down.svg");
+
+	/* Variablen des Grundgerüsts frss.css */
+	--frss-font-color-dark: var(--freshtiles-text);
+	--frss-font-color-grey-dark: var(--freshtiles-text-muted);
+	--frss-font-color-grey-light: var(--freshtiles-text-faint);
+	--frss-font-color-light: var(--freshtiles-text);
+	--frss-font-color-disabled: var(--freshtiles-text-faint);
+	--frss-font-color-error: var(--freshtiles-danger);
+	--frss-background-color-error-transparent: color-mix(in srgb, var(--freshtiles-danger) 15%, transparent);
+	--frss-background-color: var(--freshtiles-bg);
+	--frss-background-color-transparent: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
+	--frss-background-color-middle: var(--freshtiles-surface-2);
+	--frss-background-color-dark: var(--freshtiles-surface-3);
+	--frss-border-color: var(--freshtiles-border-strong);
+	--frss-border-color-error: var(--freshtiles-danger);
+	--frss-switch-accent-color: var(--freshtiles-accent);
+	--frss-dragdrop-color: var(--freshtiles-accent);
+	--frss-dragdrop-color-transparent: var(--freshtiles-accent-soft);
+	--frss-noThumbnailImage-background-color: var(--freshtiles-surface-2);
+	--frss-darken-background-hover-transparent: light-dark(rgb(var(--freshtiles-ink) / .05), rgb(255 255 255 / .06));
+	--frss-modal-background-color-transparent: light-dark(rgb(var(--freshtiles-ink) / .4), rgb(4 5 8 / .6));
+	--frss-box-shadow-color-transparent: light-dark(rgb(var(--freshtiles-ink) / .25), rgb(0 0 0 / .6));
+	--frss-scrollbar-handle: light-dark(rgb(var(--freshtiles-ink) / .25), rgb(255 255 255 / .15));
+	--frss-scrollbar-handle-hover: light-dark(rgb(var(--freshtiles-ink) / .4), rgb(255 255 255 / .25));
+	--frss-scrollbar-track: transparent;
+	--frss-scrollbar-track-hover: light-dark(rgb(var(--freshtiles-ink) / .04), rgb(255 255 255 / .04));
+}
+
+:root.darkMode_auto {
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: light) {
+	:root.darkMode_auto {
+		--freshtiles-logo-filter: brightness(0) invert(.2);
+		--freshtiles-logo-filter-hover: brightness(0);
+		--freshtiles-read-image-filter: saturate(.5) opacity(.6);
+	}
+}
+
+/*=== Allgemein */
+html {
+	/* Kein Breitensprung, wenn der Lesebereich das Scrollen sperrt */
+	scrollbar-gutter: stable;
+}
+
+/* Seiteninhalt unsichtbar, bis freshtiles.js Seitenleiste, Überschrift und Raster
+ * gesetzt hat (.freshtiles-ready); sonst springt er beim Seitenaufbau. Fehlt das
+ * Skript, erscheint er nach --freshtiles-hold trotzdem (Animation ohne fill-mode endet). */
+html:not(.freshtiles-ready) #global {
+	animation: freshtiles-hold var(--freshtiles-hold) step-end;
+}
+
+html,
+body {
+	background: var(--freshtiles-bg);
+	color: var(--freshtiles-text);
+	font-family: var(--freshtiles-font);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	scrollbar-color: var(--frss-scrollbar-handle) var(--frss-scrollbar-track);
+}
+
+a,
+button.as-link {
+	color: var(--freshtiles-accent-text);
+	outline: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+	outline: 2px solid var(--freshtiles-accent);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--freshtiles-accent-soft);
+}
+
+/*=== Formulare */
+legend {
+	margin: 2rem 0 .75rem;
+	padding: 0;
+	color: var(--freshtiles-text);
+	font-size: 1.15rem;
+	font-weight: 600;
+}
+
+label {
+	min-height: 1.5rem;
+	padding: .25rem 0;
+	cursor: pointer;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"]),
+select,
+textarea {
+	box-sizing: border-box;
+	min-height: var(--freshtiles-control-height);
+	padding: .4rem .7rem;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text);
+	font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: var(--freshtiles-accent);
+	outline: 2px solid var(--freshtiles-accent-soft);
+	outline-offset: 0;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+	border-color: var(--freshtiles-danger);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+	opacity: .55;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+	accent-color: var(--freshtiles-accent);
+}
+
+option {
+	padding: .25rem;
+	background: var(--freshtiles-surface-pop);
+	color: var(--freshtiles-text);
+}
+
+.form-group.form-actions {
+	padding: 1rem 0;
+	background: var(--freshtiles-bg);
+	border-top: 1px solid var(--freshtiles-border);
+}
+
+.form-group.form-actions .btn {
+	margin: 0 0 0 .5rem;
+}
+
+.form-group .group-name {
+	padding: .6rem 0;
+	color: var(--freshtiles-text-muted);
+	text-align: left;
+}
+
+.form-group .group-controls {
+	min-height: 2rem;
+	padding: .3rem 0;
+}
+
+/*=== Tabellen */
+table {
+	border-collapse: collapse;
+}
+
+th,
+td {
+	padding: .5rem .75rem;
+	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+th {
+	color: var(--freshtiles-text-muted);
+	font-weight: 600;
+	text-align: right;
+}
+
+.config-articleicons td,
+.config-articleicons th {
+	font-weight: normal;
+	text-align: center;
+}
+
+/*=== Schaltflächen */
+.btn {
+	box-sizing: border-box;
+	min-height: var(--freshtiles-control-height);
+	min-width: var(--freshtiles-control-height);
+	margin: 0;
+	padding: .4rem .7rem;
+	background: var(--freshtiles-surface-2);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-sm);
+	box-shadow: none;
+	color: var(--freshtiles-text-muted);
+	font-size: .9rem;
+	font-weight: 500;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	vertical-align: middle;
+}
+
+.btn:hover,
+.btn:focus-visible {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+	text-decoration: none;
+}
+
+.btn.active,
+.btn:active,
+.dropdown-target:target ~ .btn.dropdown-toggle {
+	background: var(--freshtiles-accent-soft);
+	border-color: transparent;
+	color: var(--freshtiles-accent-text);
+}
+
+.btn.btn-important {
+	background: var(--freshtiles-accent);
+	border-color: var(--freshtiles-accent);
+	color: var(--freshtiles-on-accent);
+}
+
+.btn.btn-important:hover {
+	background: var(--freshtiles-accent-hover);
+	color: var(--freshtiles-on-accent);
+}
+
+.btn.btn-attention {
+	background: transparent;
+	border-color: var(--freshtiles-danger);
+	color: var(--freshtiles-danger);
+}
+
+.btn.btn-attention:hover {
+	background: var(--freshtiles-danger);
+	color: var(--freshtiles-on-accent);
+}
+
+/* Kopfzeile und Seitenleiste: Buttons ohne eigene Fläche */
+.header .btn,
+.aside .btn:not(.btn-important) {
+	background: transparent;
+	border-color: transparent;
+}
+
+.header .btn:hover,
+.aside .btn:not(.btn-important):hover {
+	background: var(--freshtiles-surface-3);
+}
+
+.header .btn.active {
+	background: var(--freshtiles-accent-soft);
+}
+
+/* Zusammengesetzte Gruppen (Eingabe + Button, Button + Menü) */
+.stick input,
+.stick .btn {
+	border-radius: 0;
+}
+
+.stick .btn:first-child,
+.stick input:first-child {
+	border-radius: 0 var(--freshtiles-radius-sm) var(--freshtiles-radius-sm) 0;
+}
+
+.stick .btn:last-child,
+.stick input:last-child,
+.stick .dropdown:last-child > .btn {
+	border-radius: var(--freshtiles-radius-sm) 0 0 var(--freshtiles-radius-sm);
+}
+
+.stick .btn:only-child,
+.stick input:only-child {
+	border-radius: var(--freshtiles-radius-sm);
+}
+
+.stick .btn + .btn,
+.stick .btn + input,
+.stick .btn + .dropdown > .btn,
+.stick input + .btn,
+.stick input + input,
+.stick input + .dropdown > .btn {
+	border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+/*=== Navigationslisten (Einstellungen, Menüs) */
+.nav-list .nav-header,
+.nav-list .item {
+	font-size: .9rem;
+	line-height: var(--freshtiles-control-height);
+}
+
+.nav-list .item {
+	width: auto;
+	margin: 1px .5rem;
+	border-radius: var(--freshtiles-radius-sm);
+}
+
+.nav-list .item > a,
+.nav-list .item .as-link {
+	display: block;
+	padding: 0 .75rem;
+	color: var(--freshtiles-text-muted);
+	text-decoration: none;
+}
+
+.nav-list .item:hover {
+	background: var(--freshtiles-surface-2);
+}
+
+.nav-list .item:hover a,
+.nav-list .item:hover .as-link {
+	color: var(--freshtiles-text);
+}
+
+.nav-list .item.active {
+	background: var(--freshtiles-accent-soft);
+}
+
+.nav-list .item.active a,
+.nav-list .item.active .as-link {
+	color: var(--freshtiles-text);
+	font-weight: 600;
+}
+
+/* Abschnittsbeschriftungen: Menüköpfe und Tagestrenner */
+.nav-list .nav-header,
+.dropdown-header,
+.dropdown-section-title,
+.transition {
+	color: var(--freshtiles-text-faint);
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+.nav-list .nav-header {
+	padding: 1rem 1.25rem .25rem;
+	font-size: .75rem;
+}
+
+.nav-list .nav-form {
+	padding: .5rem 1rem;
+	text-align: center;
+}
+
+/*=== Dropdowns */
+.dropdown-menu {
+	margin: .4rem 0 0;
+	padding: .35rem;
+	background: var(--freshtiles-surface-pop);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-md);
+	box-shadow: var(--freshtiles-shadow-pop);
+	font-size: .9rem;
+	text-align: right;
+}
+
+.dropdown-menu::after {
+	display: none;
+}
+
+.dropdown-header,
+.dropdown-section-title {
+	padding: .5rem .75rem .25rem;
+	font-size: .75rem;
+}
+
+.dropdown-menu > .item:not(.dropdown-section),
+.dropdown-section .item {
+	border-radius: var(--freshtiles-radius-sm);
+}
+
+.dropdown-menu > .item > a,
+.dropdown-menu > .item > span,
+.dropdown-menu > .item .as-link,
+.dropdown-section .item > a {
+	display: block;
+	padding: .4rem .75rem;
+	color: var(--freshtiles-text-muted);
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.dropdown-menu > .item:not(.dropdown-section):hover,
+.dropdown-section .item:hover {
+	background: var(--freshtiles-surface-3);
+}
+
+.dropdown-menu > .item:hover > a,
+.dropdown-menu > .item:hover > .as-link,
+.dropdown-section .item:hover > a,
+.dropdown-section .item:hover .as-link {
+	color: var(--freshtiles-text);
+	text-decoration: none;
+}
+
+.dropdown-menu > .item[aria-checked="true"] > a::before {
+	margin: 0 -14px 0 0;
+	color: var(--freshtiles-accent-text);
+	font-weight: 600;
+}
+
+.dropdown-menu > .item.separator,
+.dropdown-menu .separator,
+.dropdown-section ~ .dropdown-section {
+	margin: .3rem 0;
+	border-top: 1px solid var(--freshtiles-border-strong);
+}
+
+/* Menü mit Abschnitten (Einstellungen oben rechts): Linie über dem Abschnitt
+ * statt eigener Trennzeile */
+.dropdown-section ~ .dropdown-section {
+	padding-top: .3rem;
+}
+
+.dropdown-section .item .signout {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	text-align: right;
+}
+
+.dropdown-menu .input select,
+.dropdown-menu .input input {
+	margin: 0 auto .3rem;
+	padding: .25rem .5rem;
+}
+
+/*=== Hinweise */
+.alert {
+	padding: .75rem 1rem;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text);
+	font-size: .9rem;
+}
+
+/* In Einstellungsseiten bündig mit Überschrift und Boxen statt 90 % zentriert */
+.post .alert {
+	width: auto;
+	margin-inline: 0;
+}
+
+.alert-head {
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.alert > a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.alert-warn {
+	background: color-mix(in srgb, var(--freshtiles-warning) 12%, transparent);
+	border-color: color-mix(in srgb, var(--freshtiles-warning) 50%, transparent);
+	color: var(--freshtiles-warning);
+}
+
+.alert-info {
+	background: var(--freshtiles-accent-soft);
+	border-color: var(--freshtiles-accent-line);
+	color: var(--freshtiles-accent-text);
+}
+
+.alert-success {
+	background: color-mix(in srgb, var(--freshtiles-success) 12%, transparent);
+	border-color: color-mix(in srgb, var(--freshtiles-success) 50%, transparent);
+	color: var(--freshtiles-success);
+}
+
+.alert-error {
+	background: color-mix(in srgb, var(--freshtiles-danger) 12%, transparent);
+	border-color: color-mix(in srgb, var(--freshtiles-danger) 50%, transparent);
+	color: var(--freshtiles-danger);
+}
+
+/*=== Seitenweise Navigation */
+.pagination {
+	font-size: .9rem;
+	text-align: center;
+}
+
+.content .pagination {
+	margin: 0;
+	padding: 0;
+}
+
+.pagination .item a {
+	display: block;
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text-muted);
+	font-style: normal;
+	line-height: 2.5;
+	text-decoration: none;
+}
+
+.pagination .item a:hover {
+	background: var(--freshtiles-surface-2);
+	color: var(--freshtiles-text);
+}
+
+.pagination .item.pager-current {
+	color: var(--freshtiles-accent-text);
+	font-weight: 600;
+}
+
+/*=== Boxen (Abonnementverwaltung, Globale Ansicht) */
+.box {
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius);
+	box-shadow: var(--freshtiles-shadow);
+	overflow: hidden;
+}
+
+/* Abonnementverwaltung: Kategorien als Raster, das die volle Breite füllt */
+.drop-section {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+	margin-block: 1.25rem;
+}
+
+.drop-section > .box {
+	width: auto;
+	max-width: none;
+	margin: 0;
+}
+
+.drop-section > .box.double-width,
+.drop-section > .box:target {
+	grid-column: 1 / -1;
+}
+
+.box .box-title {
+	background: var(--freshtiles-surface-2);
+	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+.box .box-content .item {
+	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+.box .box-content .item:last-child {
+	border-bottom: 0;
+}
+
+.box .box-content .item.feed .item-title {
+	font-weight: 500;
+}
+
+
+/*=== Icons
+ * Ersetzt die Theme-Icons per Maske, gefärbt mit currentColor. Nur Icons mit
+ * Eintrag unten setzen --freshtiles-on; alle anderen bleiben unverändert, weil die
+ * Deklarationen mit var(--freshtiles-on) ohne Wert ungültig werden.
+ */
+img.icon {
+	object-position: var(--freshtiles-on) right -9999px top 0;
+	background: var(--freshtiles-on) currentColor;
+	-webkit-mask: var(--freshtiles-on) var(--freshtiles-icon) center / contain no-repeat content-box;
+	mask: var(--freshtiles-on) var(--freshtiles-icon) center / contain no-repeat content-box;
+}
+
+img.icon[src*="/search.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/search.svg"); }
+img.icon[src*="/configure.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/configure.svg"); }
+#aside_feed img.icon[src*="/configure.svg"],
+.flux img.icon[src*="/configure.svg"] { --freshtiles-icon: url("masks/more.svg"); }
+img.icon[src*="/close.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-close); }
+img.icon[src*="/logout.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/logout.svg"); }
+img.icon[src*="/add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/add.svg"); }
+img.icon[src*="/all.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/all.svg"); }
+img.icon[src*="/important.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/important.svg"); }
+img.icon[src*="/starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/starred.svg"); }
+img.icon[src*="/non-starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/non-starred.svg"); }
+img.icon[src*="/read.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/read.svg"); }
+img.icon[src*="/unread.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/unread.svg"); }
+img.icon[src*="/down.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-down); }
+img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-up); }
+
+/* Pfeil der Kategorien: zu nach rechts, offen nach unten; dreht im Takt der
+ * aufklappenden Liste (FreshRSS tauscht nur das Bild von down auf up) */
+#aside_feed .tree-folder-title > .dropdown-toggle > img.icon {
+	--freshtiles-icon: var(--freshtiles-icon-down);
+	transition: rotate var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+#aside_feed .tree-folder-title > .dropdown-toggle > img.icon[src*="/down.svg"] {
+	rotate: 90deg;
+}
+img.icon[src*="/prev.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/prev.svg"); }
+img.icon[src*="/next.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/next.svg"); }
+img.icon[src*="/label.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/label.svg"); }
+img.icon[src*="/tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/tag.svg"); }
+img.icon[src*="/category.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/category.svg"); }
+img.icon[src*="/help.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/help.svg"); }
+img.icon[src*="/bookmark-tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/bookmark-tag.svg"); }
+img.icon[src*="/bookmark-add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/bookmark-add.svg"); }
+img.icon[src*="/view-normal.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-normal.svg"); }
+img.icon[src*="/view-global.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-global.svg"); }
+img.icon[src*="/view-reader.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-reader.svg"); }
+img.icon[src*="/sort-down.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/sort-down.svg"); }
+img.icon[src*="/sort-up.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/sort-up.svg"); }
+img.icon[src*="/refresh.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/refresh.svg"); }
+img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/link.svg"); }
+img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/share.svg"); }
+img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/rss.svg"); }
+img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/filter.svg"); }
+
+
+/*=== Kopfzeile */
+.header {
+	height: var(--freshtiles-header-h);
+	background: var(--freshtiles-bg);
+	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+.header > .item {
+	padding: 0 1rem;
+	vertical-align: middle;
+}
+
+/* Logo-Feld gehört optisch zur Seitenleiste */
+.header > .item.title {
+	box-sizing: border-box;
+	background: var(--freshtiles-sidebar);
+	border-left: 1px solid var(--freshtiles-border);
+	text-align: right;
+}
+
+.header > .item.title h1 {
+	margin: 0;
+}
+
+.header > .item.title a {
+	display: inline-flex;
+	align-items: center;
+	padding: .3rem .4rem;
+	border-radius: var(--freshtiles-radius-sm);
+	text-decoration: none;
+}
+
+/* Das mitgelieferte Logo ist blau; neutral eingefärbt passt es zur Palette */
+.header > .item.title .logo {
+	height: 1.6rem;
+	filter: var(--freshtiles-logo-filter);
+	transition: filter var(--freshtiles-fast);
+}
+
+.header > .item.title a:hover .logo {
+	filter: var(--freshtiles-logo-filter-hover);
+}
+
+.header > .item.search {
+	text-align: center;
+}
+
+.header .item.search .stick {
+	display: inline-flex;
+	width: min(34rem, 100%);
+}
+
+.header .item.search .stick input {
+	flex: 1;
+	min-width: 0;
+	padding-inline: 1.1rem;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-left: 0;
+	border-radius: 0 var(--freshtiles-radius-pill) var(--freshtiles-radius-pill) 0;
+	transition: background-color var(--freshtiles-fast), border-color var(--freshtiles-fast);
+}
+
+.header .item.search .stick .btn {
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-right: 0;
+	border-radius: var(--freshtiles-radius-pill) 0 0 var(--freshtiles-radius-pill);
+	transition: background-color var(--freshtiles-fast), border-color var(--freshtiles-fast);
+}
+
+.header .item.search .stick input:focus {
+	outline: none;
+}
+
+.header .item.search .stick:focus-within input,
+.header .item.search .stick:focus-within .btn {
+	background: var(--freshtiles-surface-2);
+	border-color: var(--freshtiles-accent-line);
+}
+
+.header > .item.configure {
+	width: 4rem;
+	text-align: left;
+}
+
+/*=== Rahmen am Desktop: Seitenleiste bleibt beim Scrollen stehen */
+@media (min-width: 841px) {
+	#global {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		height: auto;
+		min-height: calc(100dvh - var(--freshtiles-header-h));
+	}
+
+	#global > * {
+		grid-column: 2;
+	}
+
+	#global > .aside {
+		grid-column: 1;
+		grid-row: 1 / span 12;
+		position: sticky;
+		top: 0;
+		box-sizing: border-box;
+		width: var(--width-aside);
+		display: flex;
+		flex-direction: column;
+		height: 100dvh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		/* Bildlaufleiste nur beim Überfahren */
+		scrollbar-color: transparent transparent;
+	}
+
+	#global > .aside:hover {
+		scrollbar-color: var(--frss-scrollbar-handle) transparent;
+	}
+
+	/* Ausgeblendet per Umschalter; .aside.is-hidden aus frss.css ist hier zu schwach */
+	#global > .aside.is-hidden {
+		display: none;
+	}
+
+	/* Ohne Seitenleiste mittig über der ganzen Breite */
+	body:has(.aside.is-hidden) :is(#new-article, .notification) {
+		right: 50%;
+	}
+
+	/* Nur die Feedliste scrollt (FreshRSS merkt sich ihre Position), die
+	 * Buttons darüber bleiben stehen */
+	#global > .aside > .mark-read-aside {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	/* Unten so viel Luft wie die Kopfzeile hoch ist: Vor dem ersten Scrollen
+	 * ragt die Seitenleiste um diese Höhe unter die Pfeilleiste */
+	#global > .aside #sidebar {
+		flex: 1;
+		min-height: 0;
+		max-height: none;
+		padding-bottom: var(--freshtiles-header-h);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	#global > .aside #sidebar.scrollbar-thin {
+		scrollbar-color: inherit;
+	}
+
+	/* Leiste mit nur dem Seitenleisten-Umschalter (Einstellungsseiten) ist
+	 * laut Grundgerüst nur mobil sichtbar */
+	.nav_menu.nav_mobile {
+		display: none;
+	}
+}
+
+/*=== Seitenleiste */
+.aside {
+	background: var(--freshtiles-sidebar);
+	border-left: 1px solid var(--freshtiles-border);
+}
+
+/* Unten Platz für die Pfeilleiste #nav_entries */
+.aside.aside_feed {
+	padding: .9rem 0 4.5rem;
+	text-align: right;
+}
+
+#aside_feed > .configure-feeds {
+	display: flex;
+	gap: .35rem;
+	margin: 0 .75rem .9rem;
+}
+
+#aside_feed > .configure-feeds .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.1rem;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text-muted);
+	font-weight: 500;
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), border-color var(--freshtiles-fast);
+}
+
+#aside_feed > .configure-feeds #btn-subscription {
+	flex: 1;
+	justify-content: flex-start;
+}
+
+#aside_feed > .configure-feeds .btn:hover {
+	background: var(--freshtiles-surface-2);
+	border-color: var(--freshtiles-border-strong);
+	color: var(--freshtiles-text);
+}
+
+.aside.aside_feed .tree {
+	margin: 0 0 1rem;
+}
+
+.aside .tree-folder.category {
+	border: 0;
+}
+
+/* Abstand zwischen festen Einträgen und eigenen Kategorien */
+.aside .tree-folder.favorites {
+	margin-bottom: .9rem;
+}
+
+/* Bezugspunkt für die absolut gesetzten Zähler */
+.aside .tree-folder-title,
+.aside .tree-folder-items > .item {
+	position: relative;
+	margin: 1px .6rem;
+	border-radius: var(--freshtiles-radius-sm);
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
+}
+
+.aside .tree-folder-title {
+	padding-inline: .6rem;
+	font-size: .92rem;
+}
+
+.aside .tree-folder-items > .item {
+	font-size: .86rem;
+}
+
+.aside .tree-folder-title,
+.aside .tree-folder-title .title,
+.aside .tree-folder-items > .item a {
+	color: var(--freshtiles-text-muted);
+	text-decoration: none;
+}
+
+.aside .tree-folder-title .title {
+	background: none;
+}
+
+.aside .tree-folder.category .tree-folder-title:hover,
+.aside .tree-folder.category:hover .tree-folder-title,
+.aside .tree-folder-items > .item:hover {
+	background: var(--freshtiles-surface-2);
+}
+
+.aside .tree-folder-title:hover .title,
+.aside .tree-folder-items > .item:hover a {
+	color: var(--freshtiles-text);
+}
+
+.aside .tree-folder.category.active .tree-folder-title,
+.aside .tree-folder-items > .item.active {
+	background: var(--freshtiles-accent-soft);
+}
+
+.aside .tree-folder.active .tree-folder-title {
+	font-weight: 600;
+}
+
+.aside .tree-folder.category.active .tree-folder-title .title,
+.aside .tree-folder-items > .item.active a {
+	color: var(--freshtiles-text);
+}
+
+/* Feeds ohne Artikel bzw. mit Abruffehler */
+.aside .feed.item.empty,
+.aside .feed.item.empty > a {
+	color: var(--freshtiles-warning);
+}
+
+.aside .feed.item.error,
+.aside .feed.item.error > a {
+	color: var(--freshtiles-danger);
+}
+
+/* Zähler ungelesener Artikel als Pille */
+.aside .category .title:not([data-unread="0"])::after,
+.aside .feed .item-title:not([data-unread="0"])::after {
+	padding: 0 .5rem;
+	border: 0;
+	border-radius: var(--freshtiles-radius-pill);
+	background: var(--freshtiles-surface-2);
+	color: var(--freshtiles-text-muted);
+	font-size: .75rem;
+	font-weight: 500;
+	line-height: 1.6;
+	font-variant-numeric: tabular-nums;
+}
+
+.aside .category.active .title:not([data-unread="0"])::after,
+.aside .feed.active .item-title:not([data-unread="0"])::after {
+	background: var(--freshtiles-accent);
+	color: var(--freshtiles-on-accent);
+}
+
+/* Pfeilleiste unten in der Seitenleiste */
+#nav_entries {
+	box-sizing: border-box;
+	background: color-mix(in srgb, var(--freshtiles-sidebar) 85%, transparent);
+	-webkit-backdrop-filter: var(--freshtiles-glass);
+	backdrop-filter: var(--freshtiles-glass);
+	border-top: 1px solid var(--freshtiles-border);
+	border-left: 1px solid var(--freshtiles-border);
+}
+
+#nav_entries button {
+	color: var(--freshtiles-text-muted);
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
+}
+
+#nav_entries button:hover {
+	background: var(--freshtiles-surface-2);
+	color: var(--freshtiles-text);
+}
+
+/* Mobil: Schließen-Leisten von Seitenleiste, Overlay und Einstellungs-Panel */
+.aside .toggle_aside,
+#overlay .close,
+.dropdown-menu .toggle_aside,
+#slider .toggle_aside {
+	background: var(--freshtiles-surface-2);
+	border-bottom-color: var(--freshtiles-border);
+}
+
+.aside .toggle_aside:hover,
+#overlay .close:hover,
+.dropdown-menu .toggle_aside:hover,
+#slider .toggle_aside:hover {
+	background: var(--freshtiles-surface-3);
+}
+
+/*=== Werkzeugleiste über den Artikeln */
+.nav_menu {
+	position: sticky;
+	top: 0;
+	z-index: 40;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem;
+	box-sizing: border-box;
+	min-height: var(--freshtiles-bar-h);
+	padding: .55rem 1.5rem;
+	background: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
+	-webkit-backdrop-filter: var(--freshtiles-glass);
+	backdrop-filter: var(--freshtiles-glass);
+	border-bottom: 1px solid var(--freshtiles-border);
+	text-align: right;
+}
+
+/* Die Erweiterung FixedNavMenu setzt beim Scrollen .sticker (position: fixed);
+ * die Leiste klebt hier ohnehin, fixed würde sie aus dem Raster lösen */
+.nav_menu.sticker {
+	position: sticky;
+}
+
+.nav_menu .group {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	margin: 0;
+	padding: 3px;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius-md);
+}
+
+.nav_menu .group .btn {
+	min-width: 2.1rem;
+	min-height: 2.1rem;
+	padding: .35rem .5rem;
+	background: transparent;
+	border: 0;
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text-muted);
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), box-shadow var(--freshtiles-fast);
+}
+
+.nav_menu .group .btn:hover {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+.nav_menu .group .btn.active {
+	background: var(--freshtiles-surface-3);
+	box-shadow: inset 0 0 0 1px var(--freshtiles-border-strong);
+	color: var(--freshtiles-accent-text);
+}
+
+/* Reihenfolge: Seitenleiste ein/aus, Titel, Filter, Ansicht, Sortierung,
+ * Aktualisieren, „Als gelesen markieren“ ganz rechts */
+/* frss.css setzt den Umschalter absolut an den Rand; hier gehört er in die Reihe */
+.nav_menu #nav_menu_toggle_aside {
+	position: static;
+	order: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.nav_menu #nav_menu_toggle_aside .btn.active {
+	background: transparent;
+	box-shadow: none;
+	color: var(--freshtiles-text-muted);
+}
+
+.nav_menu #nav_menu_toggle_aside .btn:hover {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+/* freshtiles.js setzt die Überschrift erst nach dem Seitenaufbau ein; sie füllt nur
+ * den freien Platz (Basis 0) und verschiebt so weder Buttons noch Zeilen */
+.freshtiles-heading {
+	order: 1;
+	display: flex;
+	flex: 1 1 0;
+	align-items: baseline;
+	gap: .65rem;
+	min-width: 0;
+	padding-right: .25rem;
+}
+
+/* Buttons rechts, auch solange die Überschrift noch fehlt */
+#nav_menu_actions {
+	order: 2;
+	margin-right: auto;
+}
+
+#nav_menu_views {
+	order: 3;
+}
+
+#nav_menu_sort {
+	order: 4;
+}
+
+#nav_menu_actualize {
+	order: 5;
+}
+
+.nav_menu .nav_menu_read_all {
+	order: 6;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.freshtiles-heading-title {
+	margin: 0;
+	overflow: hidden;
+	font-family: var(--freshtiles-font-display);
+	font-size: 1.3rem;
+	font-weight: 650;
+	letter-spacing: -.015em;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.freshtiles-heading-count {
+	color: var(--freshtiles-text-muted);
+	font-size: .85rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Hauptaktion als Pille mit Haken; Menüpfeil daneben */
+.nav_menu .nav_menu_read_all .btn {
+	min-height: 2.35rem;
+	background: var(--freshtiles-accent);
+	border: 0;
+	color: var(--freshtiles-on-accent);
+	transition: background-color var(--freshtiles-fast);
+}
+
+.nav_menu .nav_menu_read_all .btn:hover {
+	background: var(--freshtiles-accent-hover);
+	color: var(--freshtiles-on-accent);
+}
+
+.nav_menu .nav_menu_read_all .read_all {
+	display: inline-flex;
+	align-items: center;
+	gap: .45rem;
+	padding: .45rem 1rem .45rem .9rem;
+	border-radius: 0 var(--freshtiles-radius-pill) var(--freshtiles-radius-pill) 0;
+	font-weight: 600;
+}
+
+.nav_menu .nav_menu_read_all .read_all::before {
+	content: "";
+	width: 1rem;
+	height: 1rem;
+	background: currentColor;
+	-webkit-mask: var(--freshtiles-icon-check) center / contain no-repeat;
+	mask: var(--freshtiles-icon-check) center / contain no-repeat;
+}
+
+/* Muss „.stick .dropdown:last-child > .btn“ (Schaltflächen) übertreffen */
+.nav_menu .nav_menu_read_all .dropdown:last-child > .dropdown-toggle {
+	padding: .45rem .5rem .45rem .65rem;
+	border-right: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border-radius: var(--freshtiles-radius-pill) 0 0 var(--freshtiles-radius-pill);
+}
+
+/*=== Kachelraster (Normalansicht) */
+#stream.normal {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(var(--freshtiles-card-min), 100%), 1fr));
+	gap: var(--freshtiles-gap);
+	align-items: start;
+	padding: 1.25rem 1.5rem 4rem;
+}
+
+/* Versetztes Raster: freshtiles.js setzt je Element grid-row-end: span n */
+#stream.normal.freshtiles-masonry {
+	grid-auto-rows: var(--freshtiles-row);
+	row-gap: 0;
+}
+
+/* Wechsel ohne Neuladen (freshtiles.js): altes Raster gedimmt, bis das neue steht;
+ * erst nach kurzer Verzögerung, damit schnelle Wechsel nicht blinken */
+#stream.normal.freshtiles-loading {
+	opacity: .45;
+	pointer-events: none;
+	transition: opacity var(--freshtiles-fast) var(--freshtiles-ease) .1s;
+}
+
+#stream.normal > * {
+	margin: 0;
+}
+
+#stream.normal > :not(.flux) {
+	grid-column: 1 / -1;
+}
+
+/* Tagestrenner mit auslaufender Linie */
+#stream.normal > .transition {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	padding: 1rem .15rem .15rem;
+	background: none;
+	border: 0;
+}
+
+#stream.normal > .transition::after {
+	content: "";
+	flex: 1;
+	order: 1;
+	height: 1px;
+	background: var(--freshtiles-border);
+}
+
+#stream.normal > .transition .name {
+	position: static;
+	order: 2;
+	width: auto;
+}
+
+.transition a {
+	color: inherit;
+	text-decoration: none;
+}
+
+/* Hinweis auf neue Artikel als schwebende Pille */
+#new-article {
+	position: fixed;
+	z-index: 45;
+	top: calc(var(--freshtiles-header-h) + var(--freshtiles-bar-h) + .9rem);
+	right: calc(50% + var(--width-aside) / 2);
+	width: max-content;
+	max-width: calc(100vw - 2rem);
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+	translate: 50% 0;
+	animation: freshtiles-drop var(--freshtiles-slow) var(--freshtiles-ease) both;
+}
+
+#new-article > a {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .55rem 1.1rem;
+	background: var(--freshtiles-accent);
+	border-radius: var(--freshtiles-radius-pill);
+	box-shadow: var(--freshtiles-shadow-pop);
+	color: var(--freshtiles-on-accent);
+	font-size: .86rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color var(--freshtiles-fast);
+}
+
+#new-article > a::before {
+	content: "";
+	width: 1rem;
+	height: 1rem;
+	background: currentColor;
+	-webkit-mask: var(--freshtiles-icon-arrow-up) center / contain no-repeat;
+	mask: var(--freshtiles-icon-arrow-up) center / contain no-repeat;
+}
+
+#new-article > a:hover {
+	background: var(--freshtiles-accent-hover);
+}
+
+/*=== Kacheln */
+#stream.normal .flux {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background: var(--freshtiles-surface);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius);
+	box-shadow: var(--freshtiles-shadow);
+	overflow: clip;
+	transition:
+		background-color var(--freshtiles-fast),
+		border-color var(--freshtiles-fast),
+		box-shadow var(--freshtiles-slow) var(--freshtiles-ease),
+		translate var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+/* Nachgeladene Kacheln einblenden (freshtiles.js setzt .freshtiles-new); die Kacheln
+ * beim Seitenaufbau stehen sofort, sonst blinkt jeder Seitenwechsel.
+ * Ohne fill-mode: eine gehaltene Animation bildet eine eigene Ebene, der
+ * Lesebereich läge dann unter der Abdunkelung */
+#stream.normal .flux.freshtiles-new {
+	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+#stream.normal .flux:not(.active):hover {
+	border-color: var(--freshtiles-border-strong);
+	box-shadow: var(--freshtiles-shadow-hover);
+	translate: 0 -2px;
+}
+
+/* translate und Animation würden den Lesebereich (position: fixed) an die
+ * Kachel binden; deshalb sofort zurück, sobald der Artikel offen ist */
+#stream.normal .flux.active {
+	translate: none;
+	transition: none;
+	animation: none;
+}
+
+#stream.normal .flux.current {
+	border-color: var(--freshtiles-accent-line);
+	box-shadow: 0 0 0 1px var(--freshtiles-accent-line), var(--freshtiles-shadow);
+}
+
+#stream.normal .flux .flux_header {
+	display: grid;
+	flex: 1;
+	grid-template-columns: auto auto auto auto minmax(0, 1fr) auto;
+	grid-template-rows: auto auto auto 1fr auto;
+	grid-template-areas:
+		"thumb thumb thumb thumb thumb thumb"
+		"site  site  site  site  site  date"
+		"title title title title title title"
+		"sum   sum   sum   sum   sum   sum"
+		"read  star  lab   share .     link";
+	align-items: center;
+	box-sizing: border-box;
+	width: auto;
+	padding: 0 var(--freshtiles-card-pad) .5rem;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+#stream.normal .flux .flux_header > .item {
+	width: auto;
+	min-width: 0;
+	padding: 0;
+	line-height: normal;
+	white-space: normal;
+}
+
+#stream.normal .flux .flux_header > .item.titleAuthorSummaryDate {
+	display: contents;
+}
+
+#stream.normal .flux .flux_header > .item.thumbnail {
+	grid-area: thumb;
+	height: auto;
+	margin: 0 calc(-1 * var(--freshtiles-card-pad)) .1rem;
+	aspect-ratio: var(--freshtiles-thumb-ratio);
+	overflow: hidden;
+	background: var(--freshtiles-surface-2);
+}
+
+.flux .flux_header > .item.thumbnail.square {
+	--freshtiles-thumb-ratio: 1 / 1;
+}
+
+.flux .flux_header > .item.thumbnail.portrait {
+	--freshtiles-thumb-ratio: 3 / 4;
+}
+
+#stream.normal .flux .flux_header > .item.thumbnail:not(:has(img)) {
+	display: none;
+}
+
+#stream.normal .flux .flux_header > .item.thumbnail img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	object-fit: cover;
+	background: none;
+	transition: scale .6s var(--freshtiles-ease), filter var(--freshtiles-slow);
+}
+
+#stream.normal .flux:not(.active):hover .flux_header > .item.thumbnail img {
+	scale: 1.03;
+}
+
+#stream.normal .flux:not(.not_read) .flux_header > .item.thumbnail img {
+	filter: var(--freshtiles-read-image-filter);
+}
+
+#stream.normal .flux .flux_header > .item.website {
+	grid-area: site;
+	padding-top: .95rem;
+}
+
+#stream.normal .flux .flux_header > .item.website .item-element {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding: 0;
+	color: var(--freshtiles-text-muted);
+	font-size: .78rem;
+	font-weight: 500;
+	line-height: 1.25;
+	text-decoration: none;
+}
+
+/* Punkt für ungelesen; der Platz bleibt reserviert, damit nichts springt */
+#stream.normal .flux .flux_header > .item.website .item-element::before {
+	content: "";
+	flex: none;
+	width: .45rem;
+	height: .45rem;
+	border-radius: 50%;
+	background: var(--freshtiles-accent);
+	opacity: 0;
+	scale: .3;
+	transition: opacity var(--freshtiles-slow) var(--freshtiles-ease), scale var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+#stream.normal .flux.not_read .flux_header > .item.website .item-element::before {
+	opacity: 1;
+	scale: 1;
+}
+
+#stream.normal .flux .flux_header > .item.website .favicon {
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border-radius: 4px;
+	filter: none;
+}
+
+/* frss.css blendet den Feednamen mobil aus; in der Kachel bleibt er */
+#stream.normal .flux .flux_header > .item.website .websiteName {
+	display: inline;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+#stream.normal .flux .flux_header .item-element.date {
+	display: block;
+	grid-area: date;
+	padding: .95rem .6rem 0 0;
+	color: var(--freshtiles-text-faint);
+	font-size: .76rem;
+	line-height: 1.25;
+	text-align: left;
+	white-space: nowrap;
+}
+
+#stream.normal .flux .flux_header .item-element.title {
+	grid-area: title;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	padding: .45rem 0 0;
+	background: none;
+	color: var(--freshtiles-text);
+	font-family: var(--freshtiles-font-display);
+	font-size: 1.05rem;
+	font-weight: 640;
+	line-height: 1.32;
+	letter-spacing: -.01em;
+	text-decoration: none;
+	text-wrap: pretty;
+	white-space: normal;
+	transition: color var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+/* Gelesen: Titel leiser und schlanker (Kontrast 5,7 : 1 statt 10,9 : 1),
+ * Zusammenfassung unverändert lesbar; dazu fehlt der Punkt und das Bild ist
+ * entsättigt und abgedunkelt (Regel am Vorschaubild) */
+#stream.normal .flux:not(.not_read) .flux_header .item-element.title {
+	color: var(--freshtiles-text-muted);
+	font-weight: 520;
+}
+
+#stream.normal .flux .flux_header .item-element.title .author {
+	padding-right: .35rem;
+	color: var(--freshtiles-text-faint);
+	font-weight: 400;
+}
+
+#stream.normal .flux .flux_header .summary {
+	grid-area: sum;
+	align-self: start;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 6;
+	overflow: hidden;
+	margin: .4rem 0 0;
+	color: var(--freshtiles-text-muted);
+	font-size: .88rem;
+	line-height: 1.55;
+	white-space: normal;
+}
+
+#stream.normal .flux .flux_header:has(.item.thumbnail img) .summary {
+	-webkit-line-clamp: 3;
+}
+
+/* Aktionen: zurückhaltend, beim Überfahren voll sichtbar */
+#stream.normal .flux .flux_header > .item.manage:has(.read) {
+	grid-area: read;
+	margin-right: calc(-1 * var(--freshtiles-icon-pad));
+}
+
+#stream.normal .flux .flux_header > .item.manage:has(.bookmark) {
+	grid-area: star;
+}
+
+#stream.normal .flux .flux_header > .item.labels {
+	grid-area: lab;
+}
+
+#stream.normal .flux .flux_header > .item.share {
+	grid-area: share;
+}
+
+#stream.normal .flux .flux_header > .item.link {
+	grid-area: link;
+	margin-left: calc(-1 * var(--freshtiles-icon-pad));
+}
+
+#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
+	margin-top: .55rem;
+	opacity: .5;
+	transition: opacity var(--freshtiles-fast);
+}
+
+#stream.normal .flux:is(:hover, :focus-within, .current, :has(.dropdown-target:target)) .flux_header > .item:is(.manage, .labels, .share, .link),
+#stream.normal .flux.favorite .flux_header > .item.manage:has(.bookmark) {
+	opacity: 1;
+}
+
+#stream.normal .flux .flux_header > .item:is(.manage, .link) .item-element,
+#stream.normal .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle {
+	display: grid;
+	place-items: center;
+	padding: var(--freshtiles-icon-pad);
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text-faint);
+	line-height: 1;
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
+}
+
+#stream.normal .flux .flux_header > .item:is(.manage, .link) .item-element:hover,
+#stream.normal .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle:hover {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+#stream.normal .flux.not_read .flux_header .item.manage .read {
+	color: var(--freshtiles-accent-text);
+}
+
+#stream.normal .flux.favorite .flux_header .item.manage .bookmark {
+	color: var(--freshtiles-star);
+}
+
+/* Aufmacher: breite Kachel mit großem Titel, nur ab drei Spalten */
+#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature {
+	grid-column: span 2;
+}
+
+#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
+	aspect-ratio: 2 / 1;
+}
+
+#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
+	/* unten Platz für Unterlängen, die overflow: hidden bei dieser Zeilenhöhe abschnitte */
+	padding: .55rem 0 .1em;
+	font-size: 1.5rem;
+	font-weight: 680;
+	line-height: 1.2;
+	letter-spacing: -.02em;
+	text-wrap: balance;
+}
+
+#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .summary {
+	font-size: .95rem;
+}
+
+/*=== Lesebereich: geöffneter Artikel gleitet von rechts herein */
+#stream.normal > .flux.active > .flux_content {
+	position: fixed;
+	z-index: 120;
+	inset: 0 auto 0 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	/* mindestens 48rem: So bleibt die Aktionsleiste auch bei „Klein“ einzeilig */
+	width: min(max(var(--freshtiles-content-w) + 8rem, 48rem), 100vw);
+	margin: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	background: var(--freshtiles-surface);
+	border-right: 1px solid var(--freshtiles-border-strong);
+	box-shadow: var(--freshtiles-shadow-drawer);
+	cursor: auto;
+	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease) both;
+}
+
+/* Abgedunkelter Hintergrund; ein Klick darauf schließt (freshtiles.js) */
+body:has(#stream.normal > .flux.active)::after {
+	content: "";
+	position: fixed;
+	z-index: 110;
+	inset: 0;
+	background: var(--frss-modal-background-color-transparent);
+	-webkit-backdrop-filter: blur(2px);
+	backdrop-filter: blur(2px);
+	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
+}
+
+/* Hinter dem Lesebereich scrollt nichts mit */
+html:has(#stream.normal > .flux.active) {
+	overflow: hidden;
+}
+
+/* Aktionsleiste des Artikels als angeheftete Kopfleiste */
+#stream.normal > .flux.active > .flux_content > footer {
+	order: -1;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	/* rechts Platz für Pfeile und Schließen (.freshtiles-reader-bar) */
+	padding: .55rem 1.25rem .55rem calc(2.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap));
+	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
+	-webkit-backdrop-filter: var(--freshtiles-glass);
+	backdrop-filter: var(--freshtiles-glass);
+	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+#stream.normal > .flux.active > .flux_content > footer .bottom {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .2rem;
+	margin: 0;
+	padding: 0;
+}
+
+#stream.normal > .flux.active > .flux_content > footer .bottom > .item {
+	padding: 0;
+}
+
+/* Datum und Link stehen rechts, gleich ob beide eingeschaltet sind */
+#stream.normal > .flux.active > .flux_content > footer .bottom .item.date,
+#stream.normal > .flux.active > .flux_content > footer .bottom .item.link {
+	margin-right: auto;
+}
+
+#stream.normal > .flux.active > .flux_content > footer .bottom .item.date + .item.link {
+	margin-right: 0;
+}
+
+.flux_content .bottom .item.date {
+	white-space: nowrap;
+}
+
+.flux_content .bottom .item-element,
+.flux_content .bottom .dropdown-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .45rem .6rem;
+	border-radius: var(--freshtiles-radius-sm);
+	color: var(--freshtiles-text-muted);
+	font-size: .85rem;
+	text-decoration: none;
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
+}
+
+.flux_content .bottom .item-element:hover,
+.flux_content .bottom .dropdown-toggle:hover {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+.flux.favorite .flux_content .bottom .bookmark {
+	color: var(--freshtiles-star);
+}
+
+/* Lesefortschritt als feine Linie unter der Kopfleiste */
+@supports (animation-timeline: scroll()) {
+	#stream.normal > .flux.active > .flux_content > footer::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		bottom: -1px;
+		right: 0;
+		height: 2px;
+		background: var(--freshtiles-accent);
+		transform-origin: 100% 50%;
+		animation: freshtiles-progress linear both;
+		animation-timeline: scroll(nearest block);
+	}
+}
+
+#stream.normal > .flux.active > .flux_content > .content {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--freshtiles-content-w);
+	margin: 0 auto;
+	padding: 2.25rem 2.5rem 5rem;
+}
+
+/* Schließen-Knopf (von freshtiles.js angelegt), nur bei offenem Artikel */
+/* Pfeile zum vorherigen/nächsten Artikel und Schließen, oben rechts (freshtiles.js) */
+.freshtiles-reader-bar {
+	display: none;
+}
+
+body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
+	position: fixed;
+	z-index: 130;
+	top: .55rem;
+	left: 1.4rem;
+	display: flex;
+	gap: var(--freshtiles-reader-gap);
+	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
+}
+
+.freshtiles-reader-bar > button {
+	display: grid;
+	place-items: center;
+	width: var(--freshtiles-reader-btn);
+	height: var(--freshtiles-reader-btn);
+	padding: 0;
+	background: var(--freshtiles-surface-2);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: 50%;
+	color: var(--freshtiles-text-muted);
+	cursor: pointer;
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), opacity var(--freshtiles-fast);
+}
+
+.freshtiles-reader-bar > button::before {
+	content: "";
+	width: 1.1rem;
+	height: 1.1rem;
+	background: currentColor;
+	-webkit-mask: var(--freshtiles-bar-icon) center / contain no-repeat;
+	mask: var(--freshtiles-bar-icon) center / contain no-repeat;
+}
+
+.freshtiles-prev {
+	--freshtiles-bar-icon: var(--freshtiles-icon-up);
+}
+
+.freshtiles-next {
+	--freshtiles-bar-icon: var(--freshtiles-icon-down);
+}
+
+.freshtiles-close {
+	--freshtiles-bar-icon: var(--freshtiles-icon-close);
+}
+
+.freshtiles-reader-bar > button:hover:not(:disabled) {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+.freshtiles-reader-bar > button:disabled {
+	opacity: .4;
+	cursor: default;
+}
+
+/*=== Artikeltext (Lesebereich und Leseansicht) */
+.flux .flux_content {
+	background: var(--freshtiles-surface);
+	color: var(--freshtiles-text);
+}
+
+/* Inhaltsbreite (Einstellungen → Anzeige); FreshRSS setzt die Klasse in der
+ * Kachelansicht am Inhalt, in der Leseansicht am Artikel selbst */
+.flux_content:is(.content_thin, :has(> .content_thin)) {
+	--freshtiles-content-w: 38rem;
+}
+
+.flux_content:is(.content_large, :has(> .content_large)) {
+	--freshtiles-content-w: 62rem;
+}
+
+/* Links bleibt ein Streifen des Rasters frei, damit ein Klick daneben schließt */
+.flux_content:is(.content_no_limit, :has(> .content_no_limit)) {
+	--freshtiles-content-w: max(46rem, 100vw - 14rem);
+}
+
+.flux_content .content {
+	color: var(--freshtiles-text-soft);
+	font-size: 1.06rem;
+	line-height: 1.75;
+}
+
+.flux_content .content > header {
+	margin-bottom: 1.75rem;
+}
+
+.flux_content .content header h1.title {
+	margin: 0 0 .9rem;
+	font-family: var(--freshtiles-font-display);
+	font-size: clamp(1.6rem, 1.1rem + 1.2vw, 2.15rem);
+	font-weight: 700;
+	line-height: 1.18;
+	letter-spacing: -.022em;
+	text-wrap: balance;
+}
+
+.flux_content .content header h1.title a {
+	color: var(--freshtiles-text);
+	text-decoration: none;
+	transition: color var(--freshtiles-fast);
+}
+
+.flux_content .content header h1.title a:hover {
+	color: var(--freshtiles-accent-text);
+}
+
+.flux_content .content .subtitle {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .35rem 1rem;
+	color: var(--freshtiles-text-muted);
+	font-size: .88rem;
+	line-height: 1.4;
+}
+
+.flux_content .content .subtitle > div {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	margin: 0;
+}
+
+.flux_content .content .subtitle .website a {
+	color: var(--freshtiles-text);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.flux_content .content .text p {
+	margin: 0 0 1.15em;
+}
+
+.flux_content .content .text :is(h1, h2, h3, h4) {
+	margin: 2em 0 .6em;
+	color: var(--freshtiles-text);
+	font-family: var(--freshtiles-font-display);
+	line-height: 1.25;
+	letter-spacing: -.01em;
+}
+
+.flux_content .content a {
+	color: var(--freshtiles-accent-text);
+	text-decoration-color: color-mix(in srgb, var(--freshtiles-accent) 40%, transparent);
+	text-underline-offset: .2em;
+	transition: text-decoration-color var(--freshtiles-fast);
+}
+
+.flux_content .content a:hover {
+	text-decoration-color: var(--freshtiles-accent);
+}
+
+.flux_content .content :is(img, video, iframe) {
+	max-width: 100%;
+	border-radius: var(--freshtiles-radius-sm);
+}
+
+.flux_content .content img,
+.flux_content .content video {
+	height: auto;
+}
+
+.flux_content .content figure {
+	margin: 1.75rem 0;
+}
+
+.flux_content .content figcaption {
+	margin-top: .5rem;
+	color: var(--freshtiles-text-faint);
+	font-size: .85rem;
+	line-height: 1.5;
+}
+
+.flux_content .content :is(ul, ol) {
+	padding-right: 1.4em;
+}
+
+.flux_content .content li {
+	margin: .35em 0;
+}
+
+.content hr {
+	height: 1px;
+	margin: 2rem 0;
+	background: var(--freshtiles-border-strong);
+	border: 0;
+}
+
+.content pre {
+	padding: .75rem 1rem;
+	overflow: auto;
+	background: var(--freshtiles-bg);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius-sm);
+}
+
+.content code {
+	padding: .1rem .35rem;
+	background: var(--freshtiles-surface-2);
+	border-radius: 4px;
+	font-family: var(--freshtiles-mono);
+	font-size: .9em;
+}
+
+.content pre code {
+	padding: 0;
+	background: none;
+}
+
+.content blockquote {
+	display: block;
+	margin: 1.5rem 0;
+	padding: .25rem 1.25rem;
+	border-right: 3px solid var(--freshtiles-accent);
+	color: var(--freshtiles-text-muted);
+}
+
+.content blockquote p {
+	margin: .5rem 0;
+}
+
+/* Tags am Artikelende als Chips */
+.flux_content .content > footer {
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--freshtiles-border);
+	color: var(--freshtiles-text-faint);
+	font-size: .85rem;
+}
+
+.flux_content .content > footer .list-tags {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: .35rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.flux_content .content > footer .list-tags .item a {
+	display: inline-block;
+	padding: .15rem .6rem;
+	background: var(--freshtiles-surface-2);
+	border-radius: var(--freshtiles-radius-pill);
+	color: var(--freshtiles-text-muted);
+	text-decoration: none;
+}
+
+.flux_content .content > footer .list-tags .item a:hover {
+	background: var(--freshtiles-surface-3);
+	color: var(--freshtiles-text);
+}
+
+/*=== Ende der Liste: „Mehr laden“ und „Alle als gelesen markieren“ */
+#stream.normal > .stream-footer {
+	padding: 1.5rem 0 0;
+	background: none;
+	border: 0;
+	text-align: center;
+}
+
+#load_more.btn {
+	padding: .55rem 1.4rem;
+	border-radius: var(--freshtiles-radius-pill);
+}
+
+#bigMarkAsRead.big {
+	display: block;
+	margin: 1.5rem auto 0;
+	padding: 1.75rem 1rem;
+	border: 1px dashed var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius);
+	color: var(--freshtiles-text-muted);
+	text-align: center;
+	text-decoration: none;
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), border-color var(--freshtiles-fast);
+}
+
+#bigMarkAsRead.big:hover {
+	background: var(--freshtiles-surface);
+	border-color: var(--freshtiles-accent-line);
+	color: var(--freshtiles-text);
+}
+
+#bigMarkAsRead:hover .bigTick {
+	color: var(--freshtiles-accent-text);
+}
+
+/* Nichts mehr zu lesen */
+#stream.alert-warn {
+	display: block;
+	max-width: 30rem;
+	margin: 5rem auto;
+	padding: 2rem;
+	background: none;
+	border: 0;
+	color: var(--freshtiles-text-muted);
+	font-size: 1.05rem;
+	text-align: center;
+}
+
+#stream.alert-warn::before {
+	content: "";
+	display: block;
+	width: 3.25rem;
+	height: 3.25rem;
+	margin: 0 auto 1rem;
+	background: var(--freshtiles-accent);
+	-webkit-mask: var(--freshtiles-icon-done) center / contain no-repeat;
+	mask: var(--freshtiles-icon-done) center / contain no-repeat;
+}
+
+/*=== Tagestrenner außerhalb der Kachelansicht */
+.transition {
+	padding: .75rem 1rem .25rem;
+	font-size: .78rem;
+}
+
+/*=== Leseansicht */
+#stream.reader {
+	padding: 1.5rem 1rem 4rem;
+}
+
+#stream.reader .flux {
+	max-width: none;
+	margin: 0 0 2rem;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--freshtiles-text);
+}
+
+#stream.reader .flux .flux_content {
+	max-width: calc(var(--freshtiles-content-w) + 2rem);
+	margin: 0 auto;
+	overflow: hidden;
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius);
+}
+
+#stream.reader .flux .flux_content .content {
+	max-width: none;
+	padding: 2.25rem 2.5rem 2rem;
+}
+
+#stream.reader .flux .flux_content > footer {
+	padding: .5rem 1rem;
+	border-top: 1px solid var(--freshtiles-border);
+}
+
+/*=== Globale Ansicht und Seitenpanels */
+.box.category .box-title .title {
+	color: var(--freshtiles-text);
+	font-weight: 600;
+	text-align: right;
+	text-decoration: none;
+}
+
+.box.category .title:not([data-unread="0"])::after {
+	padding: 0 .5rem;
+	background: var(--freshtiles-accent);
+	border: 0;
+	border-radius: var(--freshtiles-radius-pill);
+	box-shadow: none;
+	color: var(--freshtiles-on-accent);
+	font-size: .75rem;
+	font-weight: 500;
+	line-height: 1.6;
+	text-shadow: none;
+}
+
+#global #panel {
+	overflow: hidden;
+	background: var(--freshtiles-bg);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius);
+	box-shadow: var(--freshtiles-shadow-pop);
+}
+
+#slider {
+	background: var(--freshtiles-surface);
+}
+
+#slider.active:target {
+	width: min(48rem, 100vw);
+	border-right: 1px solid var(--freshtiles-border-strong);
+	box-shadow: var(--freshtiles-shadow-drawer);
+}
+
+.aside.aside_feed .nav-form input,
+.aside.aside_feed .nav-form select {
+	width: 100%;
+}
+
+/*=== Hinweise unten als Toast */
+.notification {
+	position: fixed;
+	top: auto;
+	left: auto;
+	bottom: 1.5rem;
+	right: 50%;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min(34rem, calc(100vw - 2rem));
+	padding: .75rem 1.1rem .75rem 3.25rem;
+	background: var(--freshtiles-surface-pop);
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-md);
+	box-shadow: var(--freshtiles-shadow-pop);
+	color: var(--freshtiles-text);
+	font-size: .9rem;
+	font-weight: 500;
+	line-height: 1.5;
+	text-align: right;
+	translate: 50% 0;
+	transition:
+		opacity var(--freshtiles-slow) var(--freshtiles-ease),
+		translate var(--freshtiles-slow) var(--freshtiles-ease),
+		visibility 0s;
+}
+
+.notification.closed {
+	translate: 50% .75rem;
+	transition:
+		opacity var(--freshtiles-fast),
+		translate var(--freshtiles-fast),
+		visibility 0s var(--freshtiles-fast);
+}
+
+.notification.good {
+	border-color: color-mix(in srgb, var(--freshtiles-success) 55%, transparent);
+}
+
+.notification.bad {
+	border-color: color-mix(in srgb, var(--freshtiles-danger) 55%, transparent);
+}
+
+.notification .close {
+	display: grid;
+	place-items: center;
+	border-radius: var(--freshtiles-radius-md) 0 0 var(--freshtiles-radius-md);
+}
+
+.notification .close:hover {
+	background: var(--freshtiles-surface-3);
+}
+
+@media (min-width: 841px) {
+	.notification {
+		right: calc(50% + var(--width-aside) / 2);
+	}
+}
+
+/*=== Anmeldung */
+.prompt {
+	text-align: center;
+}
+
+.prompt label {
+	text-align: right;
+}
+
+.prompt form {
+	width: min(20rem, 90vw);
+	margin: 1rem auto 2.5rem;
+}
+
+.prompt input {
+	width: 100%;
+}
+
+.prompt p {
+	margin: 1.25rem 0;
+}
+
+/*=== Statistik */
+.stat {
+	margin: 1rem 0 2rem;
+}
+
+.stat > table td,
+.stat > table th {
+	text-align: center;
+}
+
+/*=== Große Bildschirme: höchstens vier Spalten, mehr Luft, weniger Text */
+@media (min-width: 1600px) {
+	:root {
+		--freshtiles-gap: 2rem;
+		--freshtiles-card-min: 22rem;
+		--freshtiles-card-pad: 1.4rem;
+	}
+
+	/* Inhalt mittig begrenzen; die Werkzeugleiste schließt mit dem Raster ab */
+	#stream.normal,
+	.nav_menu:has(~ #stream.normal) {
+		padding-inline: max(2rem, (100% - var(--freshtiles-page-max)) / 2);
+	}
+
+	#stream.normal {
+		grid-template-columns: repeat(auto-fill, minmax(max(var(--freshtiles-card-min), (100% - 3 * var(--freshtiles-gap)) / 4), 1fr));
+	}
+
+	#stream.normal .flux .flux_header .item-element.title {
+		font-size: 1.15rem;
+	}
+
+	#stream.normal .flux .flux_header .summary {
+		-webkit-line-clamp: 4;
+		font-size: .92rem;
+	}
+
+	#stream.normal .flux .flux_header:has(.item.thumbnail img) .summary {
+		-webkit-line-clamp: 2;
+	}
+
+	/* Aufmacher: Bild links, Text rechts. So bleibt das Bild eine Spalte breit
+	 * und scharf, und die Kachel nimmt nicht den halben Bildschirm ein */
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header {
+		grid-template-columns: 50% auto auto auto auto minmax(0, 1fr) auto;
+		grid-template-rows: auto auto 1fr auto;
+		grid-template-areas:
+			"thumb site  site  site  site  site  date"
+			"thumb title title title title title title"
+			"thumb sum   sum   sum   sum   sum   sum"
+			"thumb read  star  lab   share .     link";
+		padding: 0 0 0 var(--freshtiles-card-pad);
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
+		align-self: stretch;
+		margin: 0 0 0 var(--freshtiles-card-pad);
+		aspect-ratio: 4 / 3;
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail:is(.square, .portrait) {
+		aspect-ratio: var(--freshtiles-thumb-ratio);
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
+		font-size: 1.6rem;
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.titleAuthorSummaryDate .summary {
+		-webkit-line-clamp: 5;
+		font-size: 1rem;
+	}
+
+	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item:is(.manage, .labels, .share, .link) {
+		margin-bottom: .5rem;
+	}
+}
+
+/* Aktionen erst beim Überfahren oder per Tastatur; gesetzte Favoriten bleiben */
+@media (min-width: 1600px) and (hover: hover) {
+	#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
+		opacity: 0;
+	}
+}
+
+/*=== Mobil */
+@media (max-width: 840px) {
+	/* Angeheftet nähme die mehrzeilige Leiste zu viel Platz weg */
+	.nav_menu,
+	.nav_menu.sticker {
+		position: relative;
+		gap: .35rem;
+		padding: .5rem .75rem;
+	}
+
+	/* Wie im Grundgerüst: mobil nur das Menü (✓) statt des breiten Buttons */
+	.nav_menu .nav_menu_read_all .read_all {
+		display: none;
+	}
+
+	.nav_menu .nav_menu_read_all .dropdown:last-child > .dropdown-toggle {
+		padding-inline: .8rem;
+		border-right: 0;
+		border-radius: var(--freshtiles-radius-pill);
+	}
+
+	#nav_menu_actions {
+		margin-right: 0;
+	}
+
+	.freshtiles-heading {
+		order: -1;
+		flex-basis: 100%;
+		padding: .15rem .25rem .2rem;
+	}
+
+	.freshtiles-heading-title {
+		font-size: 1.15rem;
+	}
+
+	#stream.normal {
+		gap: .75rem;
+		padding: .75rem .75rem 5rem;
+	}
+
+	#new-article {
+		top: .75rem;
+		right: 50%;
+	}
+
+	#stream.normal > .flux.active > .flux_content > .content,
+	#stream.reader .flux .flux_content .content {
+		padding: 1.5rem 1.25rem 4rem;
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer {
+		padding-right: .5rem;
+	}
+
+	.notification {
+		bottom: 4rem;
+	}
+}
+
+/*=== Bewegung */
+@keyframes freshtiles-hold {
+	from {
+		visibility: hidden;
+	}
+}
+
+@keyframes freshtiles-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes freshtiles-drawer {
+	from {
+		opacity: 0;
+		transform: translateX(-2.5rem);
+	}
+}
+
+@keyframes freshtiles-drop {
+	from {
+		opacity: 0;
+		transform: translateY(-.5rem);
+	}
+}
+
+@keyframes freshtiles-pop {
+	from {
+		opacity: 0;
+		transform: translateY(-.25rem) scale(.98);
+	}
+}
+
+@keyframes freshtiles-progress {
+	from {
+		transform: scaleX(0);
+	}
+
+	to {
+		transform: scaleX(1);
+	}
+}
+
+.dropdown-target:target ~ .dropdown-menu {
+	transform-origin: top left;
+	animation: freshtiles-pop var(--freshtiles-fast) var(--freshtiles-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: .01ms !important;
+		transition-duration: .01ms !important;
+	}
+
+	#stream.normal .flux:not(.active):hover {
+		translate: none;
+	}
+
+	/* Zurückhalten ist keine Bewegung: bleibt */
+	html:not(.freshtiles-ready) #global {
+		animation-duration: var(--freshtiles-hold) !important;
+	}
+}
