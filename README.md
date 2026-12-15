@@ -96,5 +96,5 @@ Code comments are in German.
 
 [AGPL-3.0](LICENSE), like FreshRSS. Copyright © 2026 0xfrnk.
 
-The icons in `masks/` are taken from or modelled on [Lucide](https://lucide.dev),
-see [masks/LICENSE.txt](masks/LICENSE.txt).
+The icons in `icons/` are taken from or modelled on [Lucide](https://lucide.dev),
+see [icons/LICENSE.txt](icons/LICENSE.txt).

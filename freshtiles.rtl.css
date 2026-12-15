@@ -102,12 +102,12 @@
 	--freshtiles-slow: .3s;
 
 	/* Icons, die außerhalb von img.icon gebraucht werden */
-	--freshtiles-icon-close: url("masks/close.svg");
-	--freshtiles-icon-check: url("masks/check.svg");
-	--freshtiles-icon-arrow-up: url("masks/arrow-up.svg");
-	--freshtiles-icon-done: url("masks/done.svg");
-	--freshtiles-icon-up: url("masks/up.svg");
-	--freshtiles-icon-down: url("masks/down.svg");
+	--freshtiles-icon-close: url("icons/close.svg");
+	--freshtiles-icon-check: url("icons/check.svg");
+	--freshtiles-icon-arrow-up: url("icons/arrow-up.svg");
+	--freshtiles-icon-done: url("icons/done.svg");
+	--freshtiles-icon-up: url("icons/up.svg");
+	--freshtiles-icon-down: url("icons/down.svg");
 
 	/* Variablen des Grundgerüsts frss.css */
 	--frss-font-color-dark: var(--freshtiles-text);
@@ -679,19 +679,19 @@ img.icon {
 	mask: var(--freshtiles-on) var(--freshtiles-icon) center / contain no-repeat content-box;
 }
 
-img.icon[src*="/search.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/search.svg"); }
-img.icon[src*="/configure.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/configure.svg"); }
+img.icon[src*="/search.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/search.svg"); }
+img.icon[src*="/configure.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/configure.svg"); }
 #aside_feed img.icon[src*="/configure.svg"],
-.flux img.icon[src*="/configure.svg"] { --freshtiles-icon: url("masks/more.svg"); }
+.flux img.icon[src*="/configure.svg"] { --freshtiles-icon: url("icons/more.svg"); }
 img.icon[src*="/close.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-close); }
-img.icon[src*="/logout.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/logout.svg"); }
-img.icon[src*="/add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/add.svg"); }
-img.icon[src*="/all.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/all.svg"); }
-img.icon[src*="/important.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/important.svg"); }
-img.icon[src*="/starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/starred.svg"); }
-img.icon[src*="/non-starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/non-starred.svg"); }
-img.icon[src*="/read.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/read.svg"); }
-img.icon[src*="/unread.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/unread.svg"); }
+img.icon[src*="/logout.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/logout.svg"); }
+img.icon[src*="/add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/add.svg"); }
+img.icon[src*="/all.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/all.svg"); }
+img.icon[src*="/important.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/important.svg"); }
+img.icon[src*="/starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/starred.svg"); }
+img.icon[src*="/non-starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/non-starred.svg"); }
+img.icon[src*="/read.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/read.svg"); }
+img.icon[src*="/unread.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/unread.svg"); }
 img.icon[src*="/down.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-down); }
 img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-up); }
 
@@ -705,24 +705,24 @@ img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtile
 #aside_feed .tree-folder-title > .dropdown-toggle > img.icon[src*="/down.svg"] {
 	rotate: 90deg;
 }
-img.icon[src*="/prev.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/prev.svg"); }
-img.icon[src*="/next.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/next.svg"); }
-img.icon[src*="/label.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/label.svg"); }
-img.icon[src*="/tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/tag.svg"); }
-img.icon[src*="/category.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/category.svg"); }
-img.icon[src*="/help.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/help.svg"); }
-img.icon[src*="/bookmark-tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/bookmark-tag.svg"); }
-img.icon[src*="/bookmark-add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/bookmark-add.svg"); }
-img.icon[src*="/view-normal.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-normal.svg"); }
-img.icon[src*="/view-global.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-global.svg"); }
-img.icon[src*="/view-reader.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/view-reader.svg"); }
-img.icon[src*="/sort-down.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/sort-down.svg"); }
-img.icon[src*="/sort-up.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/sort-up.svg"); }
-img.icon[src*="/refresh.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/refresh.svg"); }
-img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/link.svg"); }
-img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/share.svg"); }
-img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/rss.svg"); }
-img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("masks/filter.svg"); }
+img.icon[src*="/prev.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/prev.svg"); }
+img.icon[src*="/next.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/next.svg"); }
+img.icon[src*="/label.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/label.svg"); }
+img.icon[src*="/tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/tag.svg"); }
+img.icon[src*="/category.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/category.svg"); }
+img.icon[src*="/help.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/help.svg"); }
+img.icon[src*="/bookmark-tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/bookmark-tag.svg"); }
+img.icon[src*="/bookmark-add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/bookmark-add.svg"); }
+img.icon[src*="/view-normal.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-normal.svg"); }
+img.icon[src*="/view-global.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-global.svg"); }
+img.icon[src*="/view-reader.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-reader.svg"); }
+img.icon[src*="/sort-down.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/sort-down.svg"); }
+img.icon[src*="/sort-up.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/sort-up.svg"); }
+img.icon[src*="/refresh.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/refresh.svg"); }
+img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/link.svg"); }
+img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/share.svg"); }
+img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/rss.svg"); }
+img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/filter.svg"); }
 
 
 /*=== Kopfzeile */
