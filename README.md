@@ -32,8 +32,8 @@ Dark and light.
 
 ## Requirements
 
-Built for and tested with **FreshRSS 1.30.0**, in Chrome and Firefox 159. Safari
-is untested.
+Tested with **FreshRSS 1.30.0 and 1.31.0**, in Chrome and Firefox 159. Safari is
+untested.
 
 Switching without a reload relies on internals of FreshRSS’ `main.js`. If a later
 version changes them, the page loads normally instead and the browser console
