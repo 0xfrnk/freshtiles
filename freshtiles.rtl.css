@@ -259,7 +259,6 @@ option {
 .form-group .group-name {
 	padding: .6rem 0;
 	color: var(--freshtiles-text-muted);
-	text-align: left;
 }
 
 .form-group .group-controls {
@@ -413,6 +412,10 @@ th {
 	display: block;
 	color: var(--freshtiles-text-muted);
 	text-decoration: none;
+}
+
+.nav-list .item .signout .icon {
+	margin-inline-start: .4rem;
 }
 
 .nav-list .item:hover {
@@ -629,16 +632,31 @@ th {
 	overflow: hidden;
 }
 
-/* Subscription management: categories as a grid that fills the full width */
-.drop-section {
+/* Subscription management and global view: categories as a grid that fills the full
+ * width. The page for adding a feed is a .drop-section as well, but without boxes */
+
+.drop-section:not(.post),
+#stream.global {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr));
 	gap: 1.25rem;
 	align-items: start;
+}
+
+.drop-section:not(.post) {
 	margin-block: 1.25rem;
 }
 
-.drop-section > .box {
+#stream.global {
+	padding: 1.25rem 1.5rem 4rem;
+}
+
+#stream.global > .alert {
+	grid-column: 1 / -1;
+}
+
+.drop-section > .box,
+#stream.global > .box {
 	margin: 0;
 	max-width: none;
 	width: auto;
@@ -850,6 +868,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
 		align-items: start;
+		/* do not stretch the toolbar row in the global view */
+		align-content: start;
 		height: auto;
 		min-height: calc(100dvh - var(--freshtiles-header-h));
 	}
@@ -1536,24 +1556,6 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-decoration: none;
 }
 
-/* Dot for unread; its space stays reserved so that nothing jumps */
-#stream.normal .flux .flux_header > .item.website .item-element::before {
-	background: var(--freshtiles-accent);
-	width: .45rem;
-	height: .45rem;
-	border-radius: 50%;
-	content: "";
-	flex: none;
-	opacity: 0;
-	scale: .3;
-	transition: opacity var(--freshtiles-slow) var(--freshtiles-ease), scale var(--freshtiles-slow) var(--freshtiles-ease);
-}
-
-#stream.normal .flux.not_read .flux_header > .item.website .item-element::before {
-	opacity: 1;
-	scale: 1;
-}
-
 #stream.normal .flux .flux_header > .item.website .favicon {
 	padding: 0;
 	width: 16px;
@@ -1602,8 +1604,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /* Read: title quieter and lighter (contrast 5.7:1 instead of 10.9:1), summary
- * just as legible; in addition the dot is missing and the image is desaturated
- * and darkened (rule at the thumbnail) */
+ * just as legible; in addition the image is desaturated and darkened
+ * (rule at the thumbnail) */
 
 #stream.normal .flux:not(.not_read) .flux_header .item-element.title {
 	color: var(--freshtiles-text-muted);
@@ -1664,6 +1666,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux:is(:hover, :focus-within, .current, :has(.dropdown-target:target)) .flux_header > .item:is(.manage, .labels, .share, .link),
+#stream.normal .flux.not_read .flux_header > .item.manage:has(.read),
 #stream.normal .flux.favorite .flux_header > .item.manage:has(.bookmark) {
 	opacity: 1;
 }
@@ -1986,6 +1989,12 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	gap: .4rem;
 }
 
+/* frss.css gives only the date some padding, which shifts it off the line */
+.flux_content .content .subtitle.horizontal-list > .item.date {
+	padding: 0;
+	min-width: 0;
+}
+
 .flux_content .content .subtitle .website a {
 	color: var(--freshtiles-text);
 	font-weight: 500;
@@ -2182,7 +2191,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 /*=== Reader view */
 #stream.reader {
-	padding: 1.5rem 1rem 4rem;
+	padding: 1rem 1rem 4rem;
 }
 
 #stream.reader .flux {
@@ -2196,6 +2205,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 #stream.reader .flux .flux_content {
 	margin: 0 auto;
+	padding: 0;
 	max-width: calc(var(--freshtiles-content-w) + 2rem);
 	border: 1px solid var(--freshtiles-border);
 	border-radius: var(--freshtiles-radius);
@@ -2203,8 +2213,12 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 #stream.reader .flux .flux_content .content {
-	padding: 2.25rem 2.5rem 2rem;
+	padding: 1.1rem 2.5rem 2rem;
 	max-width: none;
+}
+
+#stream.reader .flux .flux_content .content > header {
+	padding-top: 0;
 }
 
 #stream.reader .flux .flux_content > footer {
@@ -2426,17 +2440,9 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 }
 
-/*=== Mobile */
+/*=== Medium width: leave room for the heading in the toolbar */
 
-@media (max-width: 840px) {
-	/* If it were sticky, the multi-line bar would take up too much space */
-	.nav_menu,
-	.nav_menu.sticker {
-		position: relative;
-		gap: .25rem .35rem;
-		padding: .5rem .75rem;
-	}
-
+@media (max-width: 1279px) {
 	/* Count below the heading instead of next to it */
 	.freshtiles-heading {
 		flex-direction: column;
@@ -2452,6 +2458,25 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	.freshtiles-heading-count {
 		font-size: .75rem;
 		line-height: 1.3;
+	}
+
+	/* “Mark as read”: check mark only */
+	.nav_menu .nav_menu_read_all .read_all {
+		padding: .45rem .8rem .45rem .5rem;
+		gap: 0;
+		font-size: 0;
+	}
+}
+
+/*=== Mobile */
+
+@media (max-width: 840px) {
+	/* If it were sticky, the multi-line bar would take up too much space */
+	.nav_menu,
+	.nav_menu.sticker {
+		position: relative;
+		gap: .25rem .35rem;
+		padding: .5rem .75rem;
 	}
 
 	/* Single buttons need no frame */
@@ -2476,7 +2501,8 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		box-sizing: border-box;
 	}
 
-	#stream.normal {
+	#stream.normal,
+	#stream.global {
 		gap: .75rem;
 		padding: .75rem .75rem 5rem;
 	}
@@ -2486,9 +2512,28 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		right: 50%;
 	}
 
-	#stream.normal > .flux.active > .flux_content > .content,
+	#stream.normal > .flux.active > .flux_content > .content {
+		padding: 1rem 1.25rem 4rem;
+	}
+
+	#stream.reader {
+		padding: .75rem .75rem 5rem;
+	}
+
+	#stream.reader .flux {
+		margin-bottom: 1rem;
+	}
+
 	#stream.reader .flux .flux_content .content {
-		padding: 1.5rem 1.25rem 4rem;
+		padding: .8rem .25rem 1.5rem;
+	}
+
+	.flux_content .content > header {
+		padding-bottom: 0;
+	}
+
+	.flux_content .content .text {
+		padding-top: 0;
 	}
 
 	/* Reading pane: all buttons in one slim row, without labels */
@@ -2535,20 +2580,16 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		display: none;
 	}
 
-	#stream.normal > .flux.active > .flux_content > .content {
-		padding-top: 1rem;
-	}
-
 	.notification {
 		bottom: 4rem;
 	}
 }
 
-/*=== Phone */
+/*=== Narrow: phones, and small windows with the sidebar next to the articles */
 
-@media (max-width: 699px) {
+@media (max-width: 699px), (min-width: 841px) and (max-width: 999px) {
 	/* Toolbar in two rows: heading, sorting, refresh and ✓ at the top,
-	 * filters and views below across the full width */
+	 * filters and views below */
 
 	.nav_menu:not(.nav_mobile)::before {
 		content: "";
@@ -2561,20 +2602,33 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		margin-right: auto;
 	}
 
-	/* Shares by number of buttons, so that all get the same width */
 	#nav_menu_actions {
 		order: 8;
-		flex: 6 1 auto;
 		margin-right: 0;
 	}
 
 	#nav_menu_views {
 		order: 9;
-		flex: 3 1 auto;
 	}
 
 	#nav_menu_hooks {
 		order: 10;
+	}
+}
+
+/*=== Phone */
+
+@media (max-width: 699px) {
+
+	/* Second row across the full width; shares by number of buttons,
+	 * so that all get the same width */
+
+	#nav_menu_actions {
+		flex: 6 1 auto;
+	}
+
+	#nav_menu_views {
+		flex: 3 1 auto;
 	}
 
 	.nav_menu :is(#nav_menu_actions, #nav_menu_views) > *,
