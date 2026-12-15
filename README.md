@@ -32,8 +32,8 @@ Dark and light.
 
 ## Requirements
 
-Tested with **FreshRSS 1.30.0 and 1.31.0**, in Chrome and Firefox 159. Safari is
-untested.
+Tested with **FreshRSS 1.31.0**, in Chrome and Firefox 159. Only the
+current FreshRSS version is tested. Safari is untested.
 
 Switching without a reload relies on internals of FreshRSS’ `main.js`. If a later
 version changes them, the page loads normally instead and the browser console
@@ -73,9 +73,11 @@ All options under *Configuration → Display* work. A few notes:
 - **Language:** the theme’s own labels exist in English and German; all other
   languages fall back to English.
 
-To turn off switching without a reload, run
-`localStorage.setItem('freshtiles-nav', 'off')` in the browser console, and
-`localStorage.removeItem('freshtiles-nav')` to turn it back on.
+Clicking a feed, category or filter only replaces the tiles instead of loading the
+whole page. If that causes trouble, for example with an extension, you can turn it
+off for your browser: open the browser console (F12) and run
+`localStorage.setItem('freshtiles-nav', 'off')`. To turn it back on, run
+`localStorage.removeItem('freshtiles-nav')`.
 
 ## Customising
 
