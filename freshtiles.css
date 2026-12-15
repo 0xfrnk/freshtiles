@@ -875,6 +875,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		scrollbar-color: transparent transparent;
 	}
 
+	/* Feed menu: its .dropdown-close must lie above the tiles */
+	#global > .aside:has(.dropdown-target:target) {
+		z-index: 50;
+	}
+
 	#global > .aside:hover {
 		scrollbar-color: var(--frss-scrollbar-handle) transparent;
 	}
@@ -1114,6 +1119,14 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	min-height: var(--freshtiles-bar-h);
 	backdrop-filter: var(--freshtiles-glass);
 	text-align: left;
+}
+
+/* While a menu is open: backdrop-filter would tie .dropdown-close
+ * (position: fixed, closes on a click outside) to the bar */
+
+.nav_menu:has(.dropdown-target:target) {
+	background: var(--freshtiles-bg);
+	backdrop-filter: none;
 }
 
 /* The FixedNavMenu extension sets .sticker (position: fixed) while scrolling;
@@ -1722,7 +1735,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	scrollbar-gutter: stable;
 	scrollbar-width: thin;
 	cursor: auto;
-	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease) both;
+	/* no fill-mode, otherwise the pane would stay the reference for .dropdown-close */
+	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
 /* Dimmed background; a click on it closes the pane (freshtiles.js) */
@@ -1752,6 +1766,12 @@ html:has(#stream.normal > .flux.active) {
 	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
 	backdrop-filter: var(--freshtiles-glass);
 	border-bottom: 1px solid var(--freshtiles-border);
+}
+
+/* Open menu: as in the toolbar */
+#stream.normal > .flux.active > .flux_content > footer:has(.dropdown-target:target) {
+	background: var(--freshtiles-surface);
+	backdrop-filter: none;
 }
 
 #stream.normal > .flux.active > .flux_content > footer .bottom {
