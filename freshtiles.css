@@ -2375,8 +2375,32 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	.nav_menu,
 	.nav_menu.sticker {
 		position: relative;
-		gap: .35rem;
+		gap: .25rem .35rem;
 		padding: .5rem .75rem;
+	}
+
+	/* Anzahl unter dem Titel statt daneben */
+	.freshtiles-heading {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+	}
+
+	.freshtiles-heading-title {
+		font-size: 1.1rem;
+		line-height: 1.25;
+	}
+
+	.freshtiles-heading-count {
+		font-size: .75rem;
+		line-height: 1.3;
+	}
+
+	/* Einzelne Knöpfe brauchen keinen Rahmen */
+	.nav_menu :is(#nav_menu_sort, #nav_menu_actualize) {
+		padding: 0;
+		background: none;
+		border: 0;
 	}
 
 	/* Wie im Grundgerüst: mobil nur das Menü (✓) statt des breiten Buttons */
@@ -2385,23 +2409,13 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 
 	.nav_menu .nav_menu_read_all .dropdown:last-child > .dropdown-toggle {
-		padding-inline: .8rem;
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 2.35rem;
+		padding: 0;
 		border-left: 0;
-		border-radius: var(--freshtiles-radius-pill);
-	}
-
-	#nav_menu_actions {
-		margin-left: 0;
-	}
-
-	.freshtiles-heading {
-		order: -1;
-		flex-basis: 100%;
-		padding: .15rem .25rem .2rem;
-	}
-
-	.freshtiles-heading-title {
-		font-size: 1.15rem;
+		border-radius: 50%;
 	}
 
 	#stream.normal {
@@ -2419,12 +2433,106 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		padding: 1.5rem 1.25rem 4rem;
 	}
 
+	/* Lesebereich: alle Knöpfe in einer schmalen Reihe, ohne Beschriftung */
+	:root {
+		--freshtiles-reader-btn: 2.1rem;
+		--freshtiles-reader-gap: .15rem;
+	}
+
+	body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
+		top: .35rem;
+		right: .6rem;
+	}
+
 	#stream.normal > .flux.active > .flux_content > footer {
-		padding-left: .5rem;
+		padding: .35rem calc(1.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap)) .35rem .4rem;
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer .bottom {
+		flex-wrap: nowrap;
+		gap: 0;
+		min-height: var(--freshtiles-reader-btn);
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) {
+		flex: 0 1 var(--freshtiles-reader-btn);
+		min-width: 0;
+		margin-left: 0;
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) :is(.item-element:not(.dropdown), .dropdown-toggle) {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		height: var(--freshtiles-reader-btn);
+		padding: 0;
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer .bottom .item-element.dropdown {
+		display: block;
+		padding: 0;
+	}
+
+	#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-label {
+		display: none;
+	}
+
+	#stream.normal > .flux.active > .flux_content > .content {
+		padding-top: 1rem;
 	}
 
 	.notification {
 		bottom: 4rem;
+	}
+}
+
+/*=== Handy */
+@media (max-width: 699px) {
+	/* Werkzeugleiste in zwei Reihen: oben Titel, Sortierung, Aktualisieren und ✓,
+	 * darunter Filter und Ansichten über die volle Breite */
+	.nav_menu:not(.nav_mobile)::before {
+		content: "";
+		order: 7;
+		flex-basis: 100%;
+	}
+
+	/* hält die Knöpfe rechts, solange die Überschrift noch fehlt */
+	#nav_menu_sort {
+		margin-left: auto;
+	}
+
+	/* Anteile nach Zahl der Knöpfe, damit alle gleich breit werden */
+	#nav_menu_actions {
+		order: 8;
+		flex: 6 1 auto;
+		margin-left: 0;
+	}
+
+	#nav_menu_views {
+		order: 9;
+		flex: 3 1 auto;
+	}
+
+	#nav_menu_hooks {
+		order: 10;
+	}
+
+	.nav_menu :is(#nav_menu_actions, #nav_menu_views) > *,
+	.nav_menu #nav_menu_actions > .dropdown > .btn {
+		flex: 1 0 auto;
+		box-sizing: border-box;
+		width: 1.75rem;
+		min-width: 0;
+		padding-inline: 0;
+	}
+
+	.nav_menu #nav_menu_actions > .dropdown > .btn {
+		width: 100%;
+	}
+
+	/* Das Datum steht schon beim Artikel */
+	#stream.normal > .flux.active > .flux_content > footer .bottom > .item.date {
+		display: none;
 	}
 }
 
