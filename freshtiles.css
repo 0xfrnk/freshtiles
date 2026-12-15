@@ -1,38 +1,36 @@
 @charset "UTF-8";
 
 /*
- * FreshTiles – Theme für FreshRSS, dunkel und hell.
- * Baut nur auf dem Grundgerüst frss.css auf (Anordnung, Dropdown-Mechanik);
- * alles Sichtbare kommt von hier. freshtiles.js ergänzt das versetzte Raster, die
- * Aufmacher-Kacheln, den Seitentitel, relative Zeiten und das Schließen des
- * Lesebereichs; ohne Skript bleibt ein gleichmäßiges Raster.
+ * FreshTiles – a theme for FreshRSS, dark and light.
+ * Only builds on the base stylesheet frss.css (layout, dropdown mechanics);
+ * everything visible comes from here. freshtiles.js adds the staggered grid, the
+ * feature tiles, the page heading, relative times and closing the reading pane;
+ * without the script an even grid remains.
  *
- * Aufbau am Desktop: Seitenleiste bleibt beim Scrollen stehen, die
- * Werkzeugleiste mit Seitentitel heftet sich oben an, darunter das
- * Kachelraster. Ein geöffneter Artikel gleitet als Lesebereich von rechts
- * über das abgedunkelte Raster.
+ * Desktop layout: the sidebar stays in place while scrolling, the toolbar with
+ * the page heading sticks to the top, the tile grid sits below. An opened
+ * article slides in from the right as a reading pane over the dimmed grid.
  *
- * Farben stehen paarweise als light-dark(hell, dunkel); welcher Wert gilt,
- * bestimmt color-scheme. FreshRSS setzt .darkMode_auto, wenn „Automatischer
- * Dunkel-Modus“ auf „Automatisch“ steht: Dann folgt FreshTiles dem System, sonst
- * bleibt es dunkel.
+ * Colours come in pairs as light-dark(light, dark); color-scheme decides which
+ * one applies. FreshRSS sets .darkMode_auto when “Automatic dark mode” is set to
+ * “Auto”: FreshTiles then follows the system, otherwise it stays dark.
  *
- * freshtiles.rtl.css (Hebräisch, Persisch) ist aus dieser Datei erzeugt, siehe README;
- * die Angaben in rtl-Kommentaren setzt rtlcss dort ein.
+ * freshtiles.rtl.css (Hebrew, Persian) is generated from this file, see README;
+ * rtlcss inserts the values given in rtl comments there.
  */
 
 :root {
 	color-scheme: dark;
 
-	/* Flächen, von hinten nach vorn */
+	/* Surfaces, from back to front */
 	--freshtiles-bg: light-dark(#f1f3f6, #1a1d23);
 	--freshtiles-sidebar: light-dark(#f9fafb, #1e2128);
 	--freshtiles-surface: light-dark(#fff, #23272f);
 	--freshtiles-surface-2: light-dark(#e8ebf0, #2b3039);
 	--freshtiles-surface-3: light-dark(#dce1e8, #353b46);
-	/* Grundton für Linien, Schatten und Abdunklung der hellen Variante */
+	/* Base tone for lines, shadows and dimming in the light variant */
 	--freshtiles-ink: 20 28 40;
-	/* Schwebendes über allem: Menüs, Meldungen */
+	/* Floats above everything: menus, notifications */
 	--freshtiles-surface-pop: light-dark(var(--freshtiles-surface), var(--freshtiles-surface-2));
 	--freshtiles-border: light-dark(rgb(var(--freshtiles-ink) / .1), rgb(255 255 255 / .08));
 	--freshtiles-border-strong: light-dark(rgb(var(--freshtiles-ink) / .18), rgb(255 255 255 / .14));
@@ -41,13 +39,13 @@
 	--freshtiles-text-muted: light-dark(#545d6c, #99a1ae);
 	--freshtiles-text-faint: light-dark(#5f6877, #7b8393);
 	--freshtiles-accent: light-dark(#186672, #93cbd3);
-	/* Akzent als Text/Icon; hebt er sich vom Grund zu wenig ab, hier eine eigene Variante eintragen */
+	/* Accent used as text or icon; add a separate value here if it lacks contrast with the background */
 	--freshtiles-accent-text: var(--freshtiles-accent);
 	--freshtiles-accent-soft: color-mix(in srgb, var(--freshtiles-accent) 16%, transparent);
 	--freshtiles-accent-hover: color-mix(in srgb, var(--freshtiles-accent) 85%, light-dark(#000, #fff));
-	/* Akzent als Rahmen/Linie */
+	/* Accent used as border or line */
 	--freshtiles-accent-line: color-mix(in srgb, var(--freshtiles-accent) 55%, transparent);
-	/* Schrift auf Akzentflächen */
+	/* Text on accent surfaces */
 	--freshtiles-on-accent: light-dark(#fff, var(--freshtiles-bg));
 	--freshtiles-star: light-dark(#b27600, #f5b942);
 	--freshtiles-success: light-dark(#1b7042, #7fd1a0);
@@ -61,12 +59,12 @@
 	--freshtiles-shadow: 0 1px 2px light-dark(rgb(var(--freshtiles-ink) / .08), rgb(0 0 0 / .35));
 	--freshtiles-shadow-hover: 0 18px 36px -20px light-dark(rgb(var(--freshtiles-ink) / .35), rgb(0 0 0 / .95));
 	--freshtiles-shadow-pop: 0 16px 40px -12px light-dark(rgb(var(--freshtiles-ink) / .3), rgb(0 0 0 / .8));
-	/* Schatten nach links für Lesebereich und Seitenpanel */
+	/* Shadow to the left for the reading pane and the side panel */
 	--freshtiles-shadow-drawer-x: -30px /*rtl:30px*/;
 	--freshtiles-shadow-drawer: var(--freshtiles-shadow-drawer-x) 0 80px -30px light-dark(rgb(var(--freshtiles-ink) / .4), rgb(0 0 0 / .9));
-	/* Milchglas für angeheftete Leisten */
+	/* Frosted glass for sticky bars */
 	--freshtiles-glass: blur(16px) saturate(1.4);
-	/* Filter kennen kein light-dark(); die hellen Werte stehen im Block darunter */
+	/* Filters do not support light-dark(); the light values are in the block below */
 	--freshtiles-logo-filter: brightness(0) invert(.9);
 	--freshtiles-logo-filter-hover: brightness(0) invert(1);
 	--freshtiles-read-image-filter: saturate(.5) brightness(.72);
@@ -75,23 +73,23 @@
 	--freshtiles-font-display: Inter, "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 	--freshtiles-mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, monospace;
 
-	/* Variable aus frss.css; bestimmt auch Kopfzeile und #nav_entries */
+	/* Variable from frss.css; also sets the header and #nav_entries */
 	--width-aside: 17.5rem;
 	--freshtiles-header-h: 3.5rem;
 	--freshtiles-bar-h: 3.75rem;
-	/* Höchstens so lange bleibt der Inhalt beim Seitenaufbau verborgen */
+	/* Longest time the content stays hidden while the page is loading */
 	--freshtiles-hold: 1s;
 	--freshtiles-control-height: 2.25rem;
 	--freshtiles-gap: 1.1rem;
 	--freshtiles-card-min: 18.5rem;
 	--freshtiles-card-pad: 1.1rem;
-	/* Größte Breite des Rasters auf großen Bildschirmen */
+	/* Maximum width of the grid on large screens */
 	--freshtiles-page-max: 118rem;
 	--freshtiles-icon-pad: .45rem;
-	/* Rasterzeile des versetzten Layouts; muss zu ROW in freshtiles.js passen */
+	/* Row height of the staggered layout; must match ROW in freshtiles.js */
 	--freshtiles-row: 4px;
-	/* Breite des Artikelinhalts bei „Inhaltsbreite: Mittel“ und Bildformat „Querformat“;
-	 * die übrigen Stufen stehen bei den Kacheln und beim Artikeltext */
+	/* Width of the article content for “Content width: Medium” and image format “Landscape”;
+	 * the other steps are defined next to the tiles and the article text */
 	--freshtiles-content-w: 46rem;
 	--freshtiles-thumb-ratio: 16 / 9;
 	--freshtiles-reader-btn: 2.4rem;
@@ -101,7 +99,7 @@
 	--freshtiles-fast: .15s;
 	--freshtiles-slow: .3s;
 
-	/* Icons, die außerhalb von img.icon gebraucht werden */
+	/* Icons needed outside of img.icon */
 	--freshtiles-icon-close: url("icons/close.svg");
 	--freshtiles-icon-check: url("icons/check.svg");
 	--freshtiles-icon-arrow-up: url("icons/arrow-up.svg");
@@ -109,7 +107,7 @@
 	--freshtiles-icon-up: url("icons/up.svg");
 	--freshtiles-icon-down: url("icons/down.svg");
 
-	/* Variablen des Grundgerüsts frss.css */
+	/* Variables of the base stylesheet frss.css */
 	--frss-font-color-dark: var(--freshtiles-text);
 	--frss-font-color-grey-dark: var(--freshtiles-text-muted);
 	--frss-font-color-grey-light: var(--freshtiles-text-faint);
@@ -148,15 +146,15 @@
 	}
 }
 
-/*=== Allgemein */
+/*=== General */
 html {
-	/* Kein Breitensprung, wenn der Lesebereich das Scrollen sperrt */
+	/* No jump in width when the reading pane locks scrolling */
 	scrollbar-gutter: stable;
 }
 
-/* Seiteninhalt unsichtbar, bis freshtiles.js Seitenleiste, Überschrift und Raster
- * gesetzt hat (.freshtiles-ready); sonst springt er beim Seitenaufbau. Fehlt das
- * Skript, erscheint er nach --freshtiles-hold trotzdem (Animation ohne fill-mode endet). */
+/* Page content is hidden until freshtiles.js has set up sidebar, heading and grid
+ * (.freshtiles-ready); otherwise it jumps while the page is loading. Without the script
+ * it still appears after --freshtiles-hold (an animation without fill-mode ends). */
 
 html:not(.freshtiles-ready) #global {
 	animation: freshtiles-hold var(--freshtiles-hold) step-end;
@@ -188,7 +186,7 @@ button:focus-visible {
 	background: var(--freshtiles-accent-soft);
 }
 
-/*=== Formulare */
+/*=== Forms */
 legend {
 	margin: 2rem 0 .75rem;
 	padding: 0;
@@ -269,7 +267,7 @@ option {
 	padding: .3rem 0;
 }
 
-/*=== Tabellen */
+/*=== Tables */
 table {
 	border-collapse: collapse;
 }
@@ -292,7 +290,7 @@ th {
 	text-align: center;
 }
 
-/*=== Schaltflächen */
+/*=== Buttons */
 .btn {
 	margin: 0;
 	padding: .4rem .7rem;
@@ -349,7 +347,7 @@ th {
 	color: var(--freshtiles-on-accent);
 }
 
-/* Kopfzeile und Seitenleiste: Buttons ohne eigene Fläche */
+/* Header and sidebar: buttons without a surface of their own */
 .header .btn,
 .aside .btn:not(.btn-important) {
 	background: transparent;
@@ -365,7 +363,7 @@ th {
 	background: var(--freshtiles-accent-soft);
 }
 
-/* Zusammengesetzte Gruppen (Eingabe + Button, Button + Menü) */
+/* Joined groups (input + button, button + menu) */
 .stick input,
 .stick .btn {
 	border-radius: 0;
@@ -396,7 +394,7 @@ th {
 	border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
 
-/*=== Navigationslisten (Einstellungen, Menüs) */
+/*=== Navigation lists (settings, menus) */
 .nav-list .nav-header,
 .nav-list .item {
 	font-size: .9rem;
@@ -436,7 +434,7 @@ th {
 	font-weight: 600;
 }
 
-/* Abschnittsbeschriftungen: Menüköpfe und Tagestrenner */
+/* Section labels: menu headings and day separators */
 .nav-list .nav-header,
 .dropdown-header,
 .dropdown-section-title,
@@ -521,8 +519,8 @@ th {
 	border-top: 1px solid var(--freshtiles-border-strong);
 }
 
-/* Menü mit Abschnitten (Einstellungen oben rechts): Linie über dem Abschnitt
- * statt eigener Trennzeile */
+/* Menu with sections (settings, top right): line above the section
+ * instead of a separator row */
 
 .dropdown-section ~ .dropdown-section {
 	padding-top: .3rem;
@@ -542,7 +540,7 @@ th {
 	padding: .25rem .5rem;
 }
 
-/*=== Hinweise */
+/*=== Alerts */
 .alert {
 	padding: .75rem 1rem;
 	background: var(--freshtiles-surface);
@@ -552,7 +550,7 @@ th {
 	border-radius: var(--freshtiles-radius-sm);
 }
 
-/* In Einstellungsseiten bündig mit Überschrift und Boxen statt 90 % zentriert */
+/* On settings pages flush with headings and boxes instead of centred at 90% */
 .post .alert {
 	width: auto;
 	margin-inline: 0;
@@ -592,7 +590,7 @@ th {
 	color: var(--freshtiles-danger);
 }
 
-/*=== Seitenweise Navigation */
+/*=== Pagination */
 .pagination {
 	font-size: .9rem;
 	text-align: center;
@@ -622,7 +620,7 @@ th {
 	font-weight: 600;
 }
 
-/*=== Boxen (Abonnementverwaltung, Globale Ansicht) */
+/*=== Boxes (subscription management, global view) */
 .box {
 	background: var(--freshtiles-surface);
 	border: 1px solid var(--freshtiles-border);
@@ -631,7 +629,7 @@ th {
 	overflow: hidden;
 }
 
-/* Abonnementverwaltung: Kategorien als Raster, das die volle Breite füllt */
+/* Subscription management: categories as a grid that fills the full width */
 .drop-section {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr));
@@ -670,9 +668,9 @@ th {
 
 
 /*=== Icons
- * Ersetzt die Theme-Icons per Maske, gefärbt mit currentColor. Nur Icons mit
- * Eintrag unten setzen --freshtiles-on; alle anderen bleiben unverändert, weil die
- * Deklarationen mit var(--freshtiles-on) ohne Wert ungültig werden.
+ * Replaces the theme icons with a mask, coloured with currentColor. Only icons listed
+ * below set --freshtiles-on; all others stay as they are, because declarations using
+ * var(--freshtiles-on) without a value become invalid.
  */
 
 img.icon {
@@ -710,8 +708,8 @@ img.icon[src*="/down.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshti
 
 img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-up); }
 
-/* Pfeil der Kategorien: zu nach rechts, offen nach unten; dreht im Takt der
- * aufklappenden Liste (FreshRSS tauscht nur das Bild von down auf up) */
+/* Category arrow: points right when closed, down when open; turns in step with the
+ * unfolding list (FreshRSS only swaps the image from down to up) */
 
 #aside_feed .tree-folder-title > .dropdown-toggle > img.icon {
 	--freshtiles-icon: var(--freshtiles-icon-down);
@@ -759,7 +757,7 @@ img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/rss
 img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/filter.svg"); }
 
 
-/*=== Kopfzeile */
+/*=== Header */
 .header {
 	background: var(--freshtiles-bg);
 	height: var(--freshtiles-header-h);
@@ -771,7 +769,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	vertical-align: middle;
 }
 
-/* Logo-Feld gehört optisch zur Seitenleiste */
+/* The logo area visually belongs to the sidebar */
 .header > .item.title {
 	box-sizing: border-box;
 	background: var(--freshtiles-sidebar);
@@ -791,7 +789,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-decoration: none;
 }
 
-/* Das mitgelieferte Logo ist blau; neutral eingefärbt passt es zur Palette */
+/* The bundled logo is blue; in a neutral tone it fits the palette */
 .header > .item.title .logo {
 	height: 1.6rem;
 	filter: var(--freshtiles-logo-filter);
@@ -845,7 +843,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-align: right;
 }
 
-/*=== Rahmen am Desktop: Seitenleiste bleibt beim Scrollen stehen */
+/*=== Desktop frame: the sidebar stays in place while scrolling */
 
 @media (min-width: 841px) {
 	#global {
@@ -873,7 +871,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
-		/* Bildlaufleiste nur beim Überfahren */
+		/* Scrollbar only on hover */
 		scrollbar-color: transparent transparent;
 	}
 
@@ -881,18 +879,18 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		scrollbar-color: var(--frss-scrollbar-handle) transparent;
 	}
 
-	/* Ausgeblendet per Umschalter; .aside.is-hidden aus frss.css ist hier zu schwach */
+	/* Hidden with the toggle; .aside.is-hidden from frss.css is too weak here */
 	#global > .aside.is-hidden {
 		display: none;
 	}
 
-	/* Ohne Seitenleiste mittig über der ganzen Breite */
+	/* Without the sidebar centred across the full width */
 	body:has(.aside.is-hidden) :is(#new-article, .notification) {
 		left: 50%;
 	}
 
-	/* Nur die Feedliste scrollt (FreshRSS merkt sich ihre Position), die
-	 * Buttons darüber bleiben stehen */
+	/* Only the feed list scrolls (FreshRSS remembers its position), the
+	 * buttons above stay in place */
 
 	#global > .aside > .mark-read-aside {
 		display: flex;
@@ -901,8 +899,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		min-height: 0;
 	}
 
-	/* Unten so viel Luft wie die Kopfzeile hoch ist: Vor dem ersten Scrollen
-	 * ragt die Seitenleiste um diese Höhe unter die Pfeilleiste */
+	/* As much space at the bottom as the header is high: before the first scroll
+	 * the sidebar extends below the arrow bar by that amount */
 
 	#global > .aside #sidebar {
 		flex: 1;
@@ -917,21 +915,21 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		scrollbar-color: inherit;
 	}
 
-	/* Leiste mit nur dem Seitenleisten-Umschalter (Einstellungsseiten) ist
-	 * laut Grundgerüst nur mobil sichtbar */
+	/* A bar with only the sidebar toggle (settings pages) is visible
+	 * on mobile only, as in the base stylesheet */
 
 	.nav_menu.nav_mobile {
 		display: none;
 	}
 }
 
-/*=== Seitenleiste */
+/*=== Sidebar */
 .aside {
 	background: var(--freshtiles-sidebar);
 	border-right: 1px solid var(--freshtiles-border);
 }
 
-/* Unten Platz für die Pfeilleiste #nav_entries */
+/* Space at the bottom for the arrow bar #nav_entries */
 .aside.aside_feed {
 	padding: .9rem 0 4.5rem;
 	text-align: left;
@@ -975,12 +973,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	border: 0;
 }
 
-/* Abstand zwischen festen Einträgen und eigenen Kategorien */
+/* Gap between the fixed entries and the user’s own categories */
 .aside .tree-folder.favorites {
 	margin-bottom: .9rem;
 }
 
-/* Bezugspunkt für die absolut gesetzten Zähler */
+/* Reference for the absolutely positioned counters */
 .aside .tree-folder-title,
 .aside .tree-folder-items > .item {
 	position: relative;
@@ -1034,7 +1032,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-text);
 }
 
-/* Feeds ohne Artikel bzw. mit Abruffehler */
+/* Feeds without articles or with a fetch error */
 .aside .feed.item.empty,
 .aside .feed.item.empty > a {
 	color: var(--freshtiles-warning);
@@ -1045,7 +1043,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-danger);
 }
 
-/* Zähler ungelesener Artikel als Pille */
+/* Unread counter as a pill */
 .aside .category .title:not([data-unread="0"])::after,
 .aside .feed .item-title:not([data-unread="0"])::after {
 	padding: 0 .5rem;
@@ -1065,7 +1063,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-on-accent);
 }
 
-/* Pfeilleiste unten in der Seitenleiste */
+/* Arrow bar at the bottom of the sidebar */
 #nav_entries {
 	box-sizing: border-box;
 	background: color-mix(in srgb, var(--freshtiles-sidebar) 85%, transparent);
@@ -1084,7 +1082,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-text);
 }
 
-/* Mobil: Schließen-Leisten von Seitenleiste, Overlay und Einstellungs-Panel */
+/* Mobile: close bars of the sidebar, the overlay and the settings panel */
 .aside .toggle_aside,
 #overlay .close,
 .dropdown-menu .toggle_aside,
@@ -1100,7 +1098,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	background: var(--freshtiles-surface-3);
 }
 
-/*=== Werkzeugleiste über den Artikeln */
+/*=== Toolbar above the articles */
 .nav_menu {
 	padding: .55rem 1.5rem;
 	background: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
@@ -1118,8 +1116,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-align: left;
 }
 
-/* Die Erweiterung FixedNavMenu setzt beim Scrollen .sticker (position: fixed);
- * die Leiste klebt hier ohnehin, fixed würde sie aus dem Raster lösen */
+/* The FixedNavMenu extension sets .sticker (position: fixed) while scrolling;
+ * the bar is sticky here anyway, and fixed would take it out of the grid */
 
 .nav_menu.sticker {
 	position: sticky;
@@ -1158,9 +1156,9 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	box-shadow: inset 0 0 0 1px var(--freshtiles-border-strong);
 }
 
-/* Reihenfolge: Seitenleiste ein/aus, Titel, Filter, Ansicht, Sortierung,
- * Aktualisieren, „Als gelesen markieren“ ganz rechts */
-/* frss.css setzt den Umschalter absolut an den Rand; hier gehört er in die Reihe */
+/* Order: sidebar toggle, heading, filters, view, sorting,
+ * refresh, “Mark as read” at the far right */
+/* frss.css positions the toggle absolutely at the edge; here it belongs in the row */
 .nav_menu #nav_menu_toggle_aside {
 	position: static;
 	order: 0;
@@ -1180,8 +1178,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-text);
 }
 
-/* freshtiles.js setzt die Überschrift erst nach dem Seitenaufbau ein; sie füllt nur
- * den freien Platz (Basis 0) und verschiebt so weder Buttons noch Zeilen */
+/* freshtiles.js inserts the heading only after the page has loaded; it just fills
+ * the free space (basis 0) and so moves neither buttons nor rows */
 
 .freshtiles-heading {
 	order: 1;
@@ -1193,7 +1191,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	padding-left: .25rem;
 }
 
-/* Buttons rechts, auch solange die Überschrift noch fehlt */
+/* Buttons on the right, even while the heading is still missing */
 #nav_menu_actions {
 	order: 2;
 	margin-left: auto;
@@ -1236,7 +1234,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	white-space: nowrap;
 }
 
-/* Hauptaktion als Pille mit Haken; Menüpfeil daneben */
+/* Main action as a pill with a check mark; menu arrow next to it */
 .nav_menu .nav_menu_read_all .btn {
 	background: var(--freshtiles-accent);
 	color: var(--freshtiles-on-accent);
@@ -1267,14 +1265,14 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	mask: var(--freshtiles-icon-check) center / contain no-repeat;
 }
 
-/* Muss „.stick .dropdown:last-child > .btn“ (Schaltflächen) übertreffen */
+/* Must outrank “.stick .dropdown:last-child > .btn” (buttons) */
 .nav_menu .nav_menu_read_all .dropdown:last-child > .dropdown-toggle {
 	padding: .45rem .65rem .45rem .5rem;
 	border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 	border-radius: 0 var(--freshtiles-radius-pill) var(--freshtiles-radius-pill) 0;
 }
 
-/*=== Kachelraster (Normalansicht) */
+/*=== Tile grid (normal view) */
 #stream.normal {
 	padding: 1.25rem 1.5rem 4rem;
 	display: grid;
@@ -1283,14 +1281,14 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	align-items: start;
 }
 
-/* Versetztes Raster: freshtiles.js setzt je Element grid-row-end: span n */
+/* Staggered grid: freshtiles.js sets grid-row-end: span n on each element */
 #stream.normal.freshtiles-masonry {
 	grid-auto-rows: var(--freshtiles-row);
 	row-gap: 0;
 }
 
-/* Wechsel ohne Neuladen (freshtiles.js): altes Raster gedimmt, bis das neue steht;
- * erst nach kurzer Verzögerung, damit schnelle Wechsel nicht blinken */
+/* Switching without a reload (freshtiles.js): the old grid is dimmed until the new one is
+ * ready; only after a short delay, so that fast switches do not flicker */
 
 #stream.normal.freshtiles-loading {
 	opacity: .45;
@@ -1306,7 +1304,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	grid-column: 1 / -1;
 }
 
-/* Tagestrenner mit auslaufender Linie */
+/* Day separator with a line running out */
 #stream.normal > .transition {
 	padding: 1rem .15rem .15rem;
 	background: none;
@@ -1335,7 +1333,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-decoration: none;
 }
 
-/* Hinweis auf neue Artikel als schwebende Pille */
+/* Notice about new articles as a floating pill */
 #new-article {
 	margin: 0;
 	padding: 0;
@@ -1378,7 +1376,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	background: var(--freshtiles-accent-hover);
 }
 
-/*=== Kacheln */
+/*=== Tiles */
 #stream.normal .flux {
 	background: var(--freshtiles-surface);
 	display: flex;
@@ -1395,10 +1393,10 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 		translate var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
-/* Nachgeladene Kacheln einblenden (freshtiles.js setzt .freshtiles-new); die Kacheln
- * beim Seitenaufbau stehen sofort, sonst blinkt jeder Seitenwechsel.
- * Ohne fill-mode: eine gehaltene Animation bildet eine eigene Ebene, der
- * Lesebereich läge dann unter der Abdunkelung */
+/* Fade in tiles loaded later (freshtiles.js sets .freshtiles-new); tiles present at
+ * page load are shown at once, otherwise every page change would flicker.
+ * No fill-mode: a held animation creates its own layer, and the reading pane
+ * would then end up below the dimmed backdrop */
 
 #stream.normal .flux.freshtiles-new {
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease);
@@ -1410,8 +1408,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	translate: 0 -2px;
 }
 
-/* translate und Animation würden den Lesebereich (position: fixed) an die
- * Kachel binden; deshalb sofort zurück, sobald der Artikel offen ist */
+/* translate and animation would tie the reading pane (position: fixed) to the
+ * tile; so reset them at once when the article is open */
 
 #stream.normal .flux.active {
 	translate: none;
@@ -1424,9 +1422,9 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	box-shadow: 0 0 0 1px var(--freshtiles-accent-line), var(--freshtiles-shadow);
 }
 
-/* Ein offenes Menü (Labels, Teilen) ragt über die Kachel hinaus, die Ecken rundet
- * so lange das Bild selbst. Ohne translate, sonst füllte .dropdown-close
- * (position: fixed, schließt beim Klick daneben) nur die Kachel */
+/* An open menu (labels, share) extends beyond the tile; meanwhile the image
+ * rounds its own corners. No translate, otherwise .dropdown-close
+ * (position: fixed, closes on a click outside) would only fill the tile */
 
 #stream.normal .flux:has(.flux_header .dropdown-target:target) {
 	z-index: 30;
@@ -1525,7 +1523,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-decoration: none;
 }
 
-/* Punkt für ungelesen; der Platz bleibt reserviert, damit nichts springt */
+/* Dot for unread; its space stays reserved so that nothing jumps */
 #stream.normal .flux .flux_header > .item.website .item-element::before {
 	background: var(--freshtiles-accent);
 	width: .45rem;
@@ -1551,7 +1549,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	filter: none;
 }
 
-/* frss.css blendet den Feednamen mobil aus; in der Kachel bleibt er */
+/* frss.css hides the feed name on mobile; in the tile it stays */
 #stream.normal .flux .flux_header > .item.website .websiteName {
 	display: inline;
 	overflow: hidden;
@@ -1590,9 +1588,9 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	transition: color var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
-/* Gelesen: Titel leiser und schlanker (Kontrast 5,7 : 1 statt 10,9 : 1),
- * Zusammenfassung unverändert lesbar; dazu fehlt der Punkt und das Bild ist
- * entsättigt und abgedunkelt (Regel am Vorschaubild) */
+/* Read: title quieter and lighter (contrast 5.7:1 instead of 10.9:1), summary
+ * just as legible; in addition the dot is missing and the image is desaturated
+ * and darkened (rule at the thumbnail) */
 
 #stream.normal .flux:not(.not_read) .flux_header .item-element.title {
 	color: var(--freshtiles-text-muted);
@@ -1623,7 +1621,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	-webkit-line-clamp: 3;
 }
 
-/* Aktionen: zurückhaltend, beim Überfahren voll sichtbar */
+/* Actions: subdued, fully visible on hover */
 #stream.normal .flux .flux_header > .item.manage:has(.read) {
 	grid-area: read;
 	margin-left: calc(-1 * var(--freshtiles-icon-pad));
@@ -1682,7 +1680,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-star);
 }
 
-/* Aufmacher: breite Kachel mit großem Titel, nur ab drei Spalten */
+/* Feature tile: wide tile with a large title, only with three or more columns */
 #stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature {
 	grid-column: span 2;
 }
@@ -1692,7 +1690,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
-	/* unten Platz für Unterlängen, die overflow: hidden bei dieser Zeilenhöhe abschnitte */
+	/* room for descenders, which overflow: hidden would cut off at this line height */
 	padding: .55rem 0 .1em;
 	font-size: 1.5rem;
 	font-weight: 680;
@@ -1705,12 +1703,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	font-size: .95rem;
 }
 
-/*=== Lesebereich: geöffneter Artikel gleitet von rechts herein */
+/*=== Reading pane: an opened article slides in from the right */
 #stream.normal > .flux.active > .flux_content {
 	margin: 0;
 	background: var(--freshtiles-surface);
 	display: flex;
-	/* mindestens 48rem: So bleibt die Aktionsleiste auch bei „Klein“ einzeilig */
+	/* at least 48rem, so that the action bar stays on one line even with “Narrow” */
 	width: min(max(var(--freshtiles-content-w) + 8rem, 48rem), 100vw);
 	border-left: 1px solid var(--freshtiles-border-strong);
 	box-shadow: var(--freshtiles-shadow-drawer);
@@ -1727,7 +1725,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
 
-/* Abgedunkelter Hintergrund; ein Klick darauf schließt (freshtiles.js) */
+/* Dimmed background; a click on it closes the pane (freshtiles.js) */
 body:has(#stream.normal > .flux.active)::after {
 	content: "";
 	position: fixed;
@@ -1738,18 +1736,18 @@ body:has(#stream.normal > .flux.active)::after {
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
 
-/* Hinter dem Lesebereich scrollt nichts mit */
+/* Nothing behind the reading pane scrolls */
 html:has(#stream.normal > .flux.active) {
 	overflow: hidden;
 }
 
-/* Aktionsleiste des Artikels als angeheftete Kopfleiste */
+/* Action bar of the article as a sticky header */
 #stream.normal > .flux.active > .flux_content > footer {
 	order: -1;
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	/* rechts Platz für Pfeile und Schließen (.freshtiles-reader-bar) */
+	/* room on the right for arrows and close button (.freshtiles-reader-bar) */
 	padding: .55rem calc(2.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap)) .55rem 1.25rem;
 	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
 	backdrop-filter: var(--freshtiles-glass);
@@ -1769,14 +1767,14 @@ html:has(#stream.normal > .flux.active) {
 	padding: 0;
 }
 
-/* Ohne feste Lage säße das Menü mittig auf dem Knopf: align-items gilt auch für
-   absolut gesetzte Kinder. Oben wäre es dann abgeschnitten. */
+/* Without a fixed position the menu would be centred on the button: align-items also
+ * applies to absolutely positioned children. Its top would then be cut off. */
 
 #stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-menu {
 	top: 100%;
 }
 
-/* Datum und Link stehen rechts, gleich ob beide eingeschaltet sind */
+/* Date and link sit on the right, whether or not both are enabled */
 #stream.normal > .flux.active > .flux_content > footer .bottom .item.date,
 #stream.normal > .flux.active > .flux_content > footer .bottom .item.link {
 	margin-left: auto;
@@ -1813,7 +1811,7 @@ html:has(#stream.normal > .flux.active) {
 	color: var(--freshtiles-star);
 }
 
-/* Lesefortschritt als feine Linie unter der Kopfleiste */
+/* Reading progress as a thin line below the action bar */
 
 @supports (animation-timeline: scroll()) {
 	#stream.normal > .flux.active > .flux_content > footer::after {
@@ -1838,8 +1836,9 @@ html:has(#stream.normal > .flux.active) {
 	box-sizing: border-box;
 }
 
-/* Schließen-Knopf (von freshtiles.js angelegt), nur bei offenem Artikel */
-/* Pfeile zum vorherigen/nächsten Artikel und Schließen, oben rechts (freshtiles.js) */
+/* Arrows to the previous/next article and close button, top right, only while an
+ * article is open (created by freshtiles.js) */
+
 .freshtiles-reader-bar {
 	display: none;
 }
@@ -1898,14 +1897,14 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	cursor: default;
 }
 
-/*=== Artikeltext (Lesebereich und Leseansicht) */
+/*=== Article text (reading pane and reader view) */
 .flux .flux_content {
 	background: var(--freshtiles-surface);
 	color: var(--freshtiles-text);
 }
 
-/* Inhaltsbreite (Einstellungen → Anzeige); FreshRSS setzt die Klasse in der
- * Kachelansicht am Inhalt, in der Leseansicht am Artikel selbst */
+/* Content width (Settings → Display); FreshRSS sets the class on the content in the
+ * tile view and on the article itself in the reader view */
 
 .flux_content:is(.content_thin, :has(> .content_thin)) {
 	--freshtiles-content-w: 38rem;
@@ -1915,7 +1914,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	--freshtiles-content-w: 62rem;
 }
 
-/* Links bleibt ein Streifen des Rasters frei, damit ein Klick daneben schließt */
+/* A strip of the grid stays free on the left, so that a click outside closes the pane */
 .flux_content:is(.content_no_limit, :has(> .content_no_limit)) {
 	--freshtiles-content-w: max(46rem, 100vw - 14rem);
 }
@@ -2065,7 +2064,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	margin: .5rem 0;
 }
 
-/* Tags am Artikelende als Chips */
+/* Tags at the end of the article as chips */
 .flux_content .content > footer {
 	color: var(--freshtiles-text-faint);
 	font-size: .85rem;
@@ -2097,7 +2096,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	color: var(--freshtiles-text);
 }
 
-/*=== Ende der Liste: „Mehr laden“ und „Alle als gelesen markieren“ */
+/*=== End of the list: “Load more” and “Mark all as read” */
 #stream.normal > .stream-footer {
 	padding: 1.5rem 0 0;
 	background: none;
@@ -2132,7 +2131,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	color: var(--freshtiles-accent-text);
 }
 
-/* Nichts mehr zu lesen */
+/* Nothing left to read */
 #stream.alert-warn {
 	margin: 5rem auto;
 	padding: 2rem;
@@ -2155,13 +2154,13 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	mask: var(--freshtiles-icon-done) center / contain no-repeat;
 }
 
-/*=== Tagestrenner außerhalb der Kachelansicht */
+/*=== Day separators outside the tile view */
 .transition {
 	padding: .75rem 1rem .25rem;
 	font-size: .78rem;
 }
 
-/*=== Leseansicht */
+/*=== Reader view */
 #stream.reader {
 	padding: 1.5rem 1rem 4rem;
 }
@@ -2193,7 +2192,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	border-top: 1px solid var(--freshtiles-border);
 }
 
-/*=== Globale Ansicht und Seitenpanels */
+/*=== Global view and side panels */
 .box.category .box-title .title {
 	color: var(--freshtiles-text);
 	font-weight: 600;
@@ -2237,7 +2236,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	width: 100%;
 }
 
-/*=== Hinweise unten als Toast */
+/*=== Notifications at the bottom as a toast */
 .notification {
 	padding: .75rem 3.25rem .75rem 1.1rem;
 	background: var(--freshtiles-surface-pop);
@@ -2294,7 +2293,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 }
 
-/*=== Anmeldung */
+/*=== Login */
 .prompt {
 	text-align: center;
 }
@@ -2316,7 +2315,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	margin: 1.25rem 0;
 }
 
-/*=== Statistik */
+/*=== Statistics */
 .stat {
 	margin: 1rem 0 2rem;
 }
@@ -2326,7 +2325,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	text-align: center;
 }
 
-/*=== Große Bildschirme: höchstens vier Spalten, mehr Luft, weniger Text */
+/*=== Large screens: four columns at most, more space, less text */
 
 @media (min-width: 1600px) {
 	:root {
@@ -2335,7 +2334,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		--freshtiles-card-pad: 1.4rem;
 	}
 
-	/* Inhalt mittig begrenzen; die Werkzeugleiste schließt mit dem Raster ab */
+	/* Limit the content width and centre it; the toolbar lines up with the grid */
 	#stream.normal,
 	.nav_menu:has(~ #stream.normal) {
 		padding-inline: max(2rem, (100% - var(--freshtiles-page-max)) / 2);
@@ -2358,8 +2357,8 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		-webkit-line-clamp: 2;
 	}
 
-	/* Aufmacher: Bild links, Text rechts. So bleibt das Bild eine Spalte breit
-	 * und scharf, und die Kachel nimmt nicht den halben Bildschirm ein */
+	/* Feature tile: image on the left, text on the right. The image stays one column wide
+	 * and sharp, and the tile does not take up half the screen */
 
 	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header {
 		grid-template-columns: 50% auto auto auto auto minmax(0, 1fr) auto;
@@ -2399,7 +2398,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 }
 
-/* Aktionen erst beim Überfahren oder per Tastatur; gesetzte Favoriten bleiben */
+/* Actions only on hover or via keyboard; set favourites stay visible */
 
 @media (min-width: 1600px) and (hover: hover) {
 	#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
@@ -2407,10 +2406,10 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 }
 
-/*=== Mobil */
+/*=== Mobile */
 
 @media (max-width: 840px) {
-	/* Angeheftet nähme die mehrzeilige Leiste zu viel Platz weg */
+	/* If it were sticky, the multi-line bar would take up too much space */
 	.nav_menu,
 	.nav_menu.sticker {
 		position: relative;
@@ -2418,7 +2417,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		padding: .5rem .75rem;
 	}
 
-	/* Anzahl unter dem Titel statt daneben */
+	/* Count below the heading instead of next to it */
 	.freshtiles-heading {
 		flex-direction: column;
 		align-items: stretch;
@@ -2435,14 +2434,14 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		line-height: 1.3;
 	}
 
-	/* Einzelne Knöpfe brauchen keinen Rahmen */
+	/* Single buttons need no frame */
 	.nav_menu :is(#nav_menu_sort, #nav_menu_actualize) {
 		padding: 0;
 		background: none;
 		border: 0;
 	}
 
-	/* Wie im Grundgerüst: mobil nur das Menü (✓) statt des breiten Buttons */
+	/* As in the base stylesheet: on mobile only the menu (✓) instead of the wide button */
 	.nav_menu .nav_menu_read_all .read_all {
 		display: none;
 	}
@@ -2472,7 +2471,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		padding: 1.5rem 1.25rem 4rem;
 	}
 
-	/* Lesebereich: alle Knöpfe in einer schmalen Reihe, ohne Beschriftung */
+	/* Reading pane: all buttons in one slim row, without labels */
 	:root {
 		--freshtiles-reader-btn: 2.1rem;
 		--freshtiles-reader-gap: .15rem;
@@ -2525,11 +2524,11 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 }
 
-/*=== Handy */
+/*=== Phone */
 
 @media (max-width: 699px) {
-	/* Werkzeugleiste in zwei Reihen: oben Titel, Sortierung, Aktualisieren und ✓,
-	 * darunter Filter und Ansichten über die volle Breite */
+	/* Toolbar in two rows: heading, sorting, refresh and ✓ at the top,
+	 * filters and views below across the full width */
 
 	.nav_menu:not(.nav_mobile)::before {
 		content: "";
@@ -2537,12 +2536,12 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		flex-basis: 100%;
 	}
 
-	/* hält die Knöpfe rechts, solange die Überschrift noch fehlt */
+	/* keeps the buttons on the right while the heading is still missing */
 	#nav_menu_sort {
 		margin-left: auto;
 	}
 
-	/* Anteile nach Zahl der Knöpfe, damit alle gleich breit werden */
+	/* Shares by number of buttons, so that all get the same width */
 	#nav_menu_actions {
 		order: 8;
 		flex: 6 1 auto;
@@ -2571,13 +2570,13 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		width: 100%;
 	}
 
-	/* Das Datum steht schon beim Artikel */
+	/* The date is already shown with the article */
 	#stream.normal > .flux.active > .flux_content > footer .bottom > .item.date {
 		display: none;
 	}
 }
 
-/*=== Bewegung */
+/*=== Motion */
 
 @keyframes freshtiles-hold {
 	from {
@@ -2639,7 +2638,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		translate: none;
 	}
 
-	/* Zurückhalten ist keine Bewegung: bleibt */
+	/* Holding back is not motion: stays */
 	html:not(.freshtiles-ready) #global {
 		animation-duration: var(--freshtiles-hold) !important;
 	}

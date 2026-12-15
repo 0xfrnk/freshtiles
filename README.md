@@ -93,8 +93,6 @@ npx rtlcss@4.3.0 freshtiles.css freshtiles.rtl.css
 CSS, JavaScript and icons follow the lint rules of FreshRSS (`.stylelintrc.json`,
 `eslint.config.js` and `svgo.config.mjs` in its repository).
 
-Code comments are in German.
-
 ## License
 
 [AGPL-3.0](LICENSE), like FreshRSS. Copyright © 2026 0xfrnk.

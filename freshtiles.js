@@ -1,23 +1,23 @@
 /**
- * FreshTiles – Verhalten zum Theme. Alles hier ist Zugabe: Ohne das Skript bleibt
- * ein gleichmäßiges Kachelraster und FreshRSS funktioniert unverändert.
+ * FreshTiles – behaviour for the theme. Everything here is an extra: without the
+ * script an even tile grid remains and FreshRSS works as usual.
  *
- * - schaltet Dark Reader ab (das Theme hat eine eigene dunkle Variante)
- * - entfernt Vorschaubilder, die nicht laden oder nur Pixel/Icons sind
- * - versetztes Raster: jede Kachel belegt so viele Rasterzeilen wie sie hoch ist
- * - Aufmacher: erstes Artikelbild eines Tages wird zur breiten Kachel
- * - relative Zeitangaben („vor 5 Min.“), volles Datum als Tooltip
- * - Seitentitel mit Ungelesen-Zähler in der Werkzeugleiste
- * - Lesebereich schließen per Esc, Schließen-Knopf oder Klick daneben
- * - Filter, Feeds und Kategorien wechseln ohne Neuladen
+ * - turns off Dark Reader (the theme has a dark variant of its own)
+ * - removes thumbnails that do not load or are just pixels or icons
+ * - staggered grid: each tile spans as many grid rows as it is high
+ * - feature tile: the first article image of a day becomes a wide tile
+ * - relative times (“5 min. ago”), full date as a tooltip
+ * - page heading with unread counter in the toolbar
+ * - closes the reading pane with Esc, the close button or a click outside
+ * - switches filters, feeds and categories without a reload
  */
-/* globals context, enforce_referrer_allowlist, init_load_more, load_more, load_more_posts:writable, mark_read_queue, pending_entries,
-	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button, url_load_more:writable */
+/* globals context, enforce_referrer_allowlist, init_load_more, load_more, load_more_posts, mark_read_queue, pending_entries,
+	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button, url_load_more */
 (function () {
 	'use strict';
 
-	// Dark Reader würde die dunkle Variante ein zweites Mal umfärben.
-	// Das Meta-Tag ist sein offizieller Abschalter für Seiten mit eigenem Dark Mode.
+	// Dark Reader would recolour the dark variant a second time.
+	// The meta tag is its official switch for pages with a dark mode of their own.
 	if (!document.querySelector('meta[name="darkreader-lock"]')) {
 		const lock = document.createElement('meta');
 		lock.name = 'darkreader-lock';
@@ -25,26 +25,26 @@
 	}
 
 	const THUMB = '.flux_header li.thumbnail img';
-	/** Bilder unter dieser Breite gelten als Tracking-Pixel oder Icon. */
+	/** Images narrower than this count as a tracking pixel or icon. */
 	const MIN_THUMB_WIDTH = 120;
-	/** Mindestbreite, damit ein Bild als Aufmacher über zwei Spalten nicht verpixelt. */
+	/** Minimum width for an image to stay sharp as a feature tile across two columns. */
 	const MIN_FEATURE_WIDTH = 560;
-	/** Höhe einer Rasterzeile in px; muss zu --freshtiles-row in freshtiles.css passen. */
+	/** Height of a grid row in px; must match --freshtiles-row in freshtiles.css. */
 	const ROW = 4;
-	/** Ab hier liegt die Seitenleiste über dem Inhalt (wie in FreshRSS’ main.js). */
+	/** Up to this width the sidebar lies on top of the content (as in FreshRSS’ main.js). */
 	const NARROW = '(max-width: 840px)';
-	/** So lange wartet der Pfeil „Nächster Artikel“ höchstens aufs Nachladen. */
+	/** Longest time the “Next article” arrow waits for more articles to load. */
 	const LOAD_TIMEOUT = 10000;
 
 	const lang = document.documentElement.lang || 'en';
 	const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
-	// UTC, weil wallClock() die Zeitzone schon eingerechnet hat
+	// UTC, because wallClock() has already applied the time zone
 	const fmtTime = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 	const fmtWeekday = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
 	const fmtDay = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 	const fmtDayYear = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-	/** Texte, die FreshRSS nicht mitliefert; Sprachen ohne Eintrag bekommen Englisch. */
+	/** Texts that FreshRSS does not provide; languages without an entry get English. */
 	const TEXTS = {
 		de: { unread: 'ungelesen', prev: 'Vorheriger Artikel', next: 'Nächster Artikel', close: 'Schließen (Esc)' },
 		en: { unread: 'unread', prev: 'Previous article', next: 'Next article', close: 'Close (Esc)' },
@@ -64,7 +64,7 @@
 	let stepping = false;
 
 	/**
-	 * Ruft cb auf, sobald das Bild geladen ist (sofort, wenn es schon da ist).
+	 * Calls cb as soon as the image is loaded (at once if it already is).
 	 * @param {HTMLImageElement} img
 	 * @param {Function} cb
 	 */
@@ -77,7 +77,7 @@
 	}
 
 	/**
-	 * Entfernt ein geladenes Vorschaubild, wenn es zu klein ist.
+	 * Removes a loaded thumbnail if it is too small.
 	 * @param {HTMLImageElement} img
 	 */
 	function checkThumb(img) {
@@ -86,7 +86,7 @@
 		}
 	}
 
-	// load/error steigen nicht auf, deshalb in der Capture-Phase lauschen.
+	// load and error do not bubble, so listen in the capture phase.
 	document.addEventListener('load', (e) => {
 		if (e.target instanceof HTMLImageElement && e.target.matches(THUMB)) {
 			checkThumb(e.target);
@@ -100,10 +100,10 @@
 	}, true);
 
 	/**
-	 * Verschiebt einen Zeitpunkt so, dass seine UTC-Felder die Ortszeit in der
-	 * Zeitzone aus den FreshRSS-Einstellungen zeigen (die des Browsers kann abweichen).
+	 * Shifts a point in time so that its UTC fields show the local time in the time
+	 * zone from the FreshRSS settings (the one of the browser may differ).
 	 * @param {Date} date
-	 * @param {string} iso Zeitangabe von FreshRSS mit Versatz, z. B. „…T17:12:00+01:00“
+	 * @param {string} iso time from FreshRSS including the offset, e.g. “…T17:12:00+01:00”
 	 * @returns {Date}
 	 */
 	function wallClock(date, iso) {
@@ -112,7 +112,7 @@
 	}
 
 	/**
-	 * Kurze, relative Zeitangabe zu einem Datum; beide Werte aus wallClock().
+	 * Short relative time for a date; both values come from wallClock().
 	 * @param {Date} date
 	 * @param {Date} now
 	 * @returns {string}
@@ -144,7 +144,7 @@
 	}
 
 	/**
-	 * Ersetzt die Datumsangabe einer Kachel oder Aktionsleiste durch eine relative.
+	 * Replaces the date on a tile or action bar with a relative one.
 	 * @param {HTMLTimeElement} time
 	 * @param {Date} now
 	 */
@@ -173,7 +173,7 @@
 	}
 
 	/**
-	 * Setzt den Zeilen-Span eines Rasterelements nach seiner Höhe.
+	 * Sets the row span of a grid element according to its height.
 	 * @param {Element} el
 	 * @param {number} [height]
 	 */
@@ -188,7 +188,7 @@
 		}
 	}
 
-	/** Liest Spaltenzahl und Abstand des Rasters neu. */
+	/** Reads the number of columns and the gap of the grid again. */
 	function measureStream() {
 		const style = getComputedStyle(stream);
 		gap = parseFloat(style.columnGap) || 0;
@@ -199,9 +199,9 @@
 	}
 
 	/**
-	 * Macht den ersten Artikel eines Tages zum Aufmacher, wenn er ein großes Bild
-	 * hat. Nur der erste: Er beginnt eine neue Rasterzeile, die breite Kachel
-	 * reißt so keine Lücke.
+	 * Turns the first article of a day into the feature tile if it has a large image.
+	 * Only the first one: it starts a new grid row, so the wide tile does not leave
+	 * a gap.
 	 * @param {Element} transition
 	 */
 	function markFeature(transition) {
@@ -218,7 +218,7 @@
 	}
 
 	/**
-	 * Bereitet ein neues Element im Artikelstrom vor.
+	 * Prepares a new element in the article stream.
 	 * @param {Node} el
 	 */
 	function prepare(el) {
@@ -233,9 +233,9 @@
 	}
 
 	/**
-	 * Setzt die Spans sofort statt erst per ResizeObserver: alle Höhen lesen,
-	 * dann schreiben (ein Layoutdurchlauf). Sonst zeigt ein Zwischenbild die
-	 * Elemente übereinander.
+	 * Sets the spans at once instead of waiting for the ResizeObserver: read all
+	 * heights, then write (a single layout pass). Otherwise one frame would show the
+	 * elements on top of each other.
 	 * @param {Element[]} elements
 	 */
 	function fitNow(elements) {
@@ -243,12 +243,12 @@
 		elements.forEach((el, i) => fit(el, heights[i]));
 	}
 
-	/** @returns {HTMLElement|null} der im Lesebereich geöffnete Artikel */
+	/** @returns {HTMLElement|null} the article opened in the reading pane */
 	function activeArticle() {
 		return document.querySelector('#stream.normal > .flux.active');
 	}
 
-	/** Schließt den geöffneten Artikel über FreshRSS’ eigenen Umschalter. */
+	/** Closes the open article with FreshRSS’ own toggle. */
 	function closeArticle() {
 		const header = activeArticle()?.querySelector('.flux_header');
 		if (header) {
@@ -257,9 +257,9 @@
 	}
 
 	/**
-	 * Vorheriger oder nächster Artikel im Strom; Tagestrenner zählen nicht.
+	 * Previous or next article in the stream; day separators do not count.
 	 * @param {Element} article
-	 * @param {number} dir -1 zurück, 1 vor
+	 * @param {number} dir -1 back, 1 forward
 	 * @returns {HTMLElement|null}
 	 */
 	function neighbor(article, dir) {
@@ -270,12 +270,12 @@
 		return el;
 	}
 
-	/** @returns {boolean} ob FreshRSS noch eine weitere Seite nachladen kann */
+	/** @returns {boolean} whether FreshRSS can load another page */
 	function canLoadMore() {
 		return typeof url_load_more === 'string' && url_load_more !== '';
 	}
 
-	/** Sperrt die Pfeile am Anfang und Ende der Liste und während des Nachladens. */
+	/** Disables the arrows at the start and end of the list and while loading more. */
 	function updateStepButtons() {
 		const current = activeArticle();
 		if (!current || !prevButton || !nextButton) {
@@ -286,9 +286,9 @@
 	}
 
 	/**
-	 * Lädt die nächste Seite über FreshRSS und wartet auf den Artikel nach article.
+	 * Loads the next page through FreshRSS and waits for the article after the given one.
 	 * @param {Element} article
-	 * @returns {Promise<HTMLElement|null>} null, wenn nichts kam
+	 * @returns {Promise<HTMLElement|null>} null if nothing arrived
 	 */
 	function loadNext(article) {
 		return new Promise((resolve) => {
@@ -310,9 +310,9 @@
 	}
 
 	/**
-	 * Öffnet den vorherigen oder nächsten Artikel im Lesebereich, wie ein Klick
-	 * auf dessen Kachel (markiert also nach denselben Einstellungen als gelesen).
-	 * @param {number} dir -1 zurück, 1 vor
+	 * Opens the previous or next article in the reading pane, like a click on its
+	 * tile (so it is marked as read according to the same settings).
+	 * @param {number} dir -1 back, 1 forward
 	 */
 	async function step(dir) {
 		const current = activeArticle();
@@ -334,10 +334,10 @@
 			return;
 		}
 		target.querySelector('.flux_header')?.click();
-		// Raster hinter dem Lesebereich folgt, damit die Kachel beim Schließen sichtbar ist
+		// The grid behind the reading pane follows, so that the tile is visible after closing
 		target.scrollIntoView({ block: 'nearest' });
-		// Beim Blättern fährt der Lesebereich nicht erneut herein. Er selbst bleibt
-		// deckend, nur sein Inhalt blendet über; sonst schiene das Raster durch.
+		// When paging, the reading pane does not slide in again. The pane itself stays
+		// opaque and only its content fades; otherwise the grid would shine through.
 		const content = target.querySelector('.flux_content');
 		if (content) {
 			content.getAnimations().forEach((animation) => animation.cancel());
@@ -370,15 +370,15 @@
 		return button;
 	}
 
-	/** @returns {HTMLElement|null} Titel-Element des aktiven Eintrags in der Seitenleiste */
+	/** @returns {HTMLElement|null} title element of the active entry in the sidebar */
 	function activeNavTitle() {
 		return document.querySelector('#aside_feed .item.feed.active .item-title') ||
 			document.querySelector('#aside_feed .tree-folder.active > .tree-folder-title .title');
 	}
 
 	/**
-	 * Zeigt Name und Ungelesen-Zahl der aktuellen Auswahl in der Werkzeugleiste.
-	 * Die Zahl entfällt, wo FreshRSS sie auch in der Seitenleiste ausblendet.
+	 * Shows name and unread count of the current selection in the toolbar.
+	 * The count is left out where FreshRSS hides it in the sidebar, too.
 	 */
 	function updateHeading() {
 		const nav = document.querySelector('.nav_menu');
@@ -402,17 +402,17 @@
 			}
 		}
 		const name = source.textContent.replace(/\s*\(\d+\)\s*$/, '').trim();
-		// FreshRSS trennt Tausender mit einem schmalen Leerzeichen
+		// FreshRSS separates thousands with a narrow space
 		const unread = 'unreadHide' in source.dataset ? 0 : Number((source.dataset.unread ?? '').replace(/\D/g, ''));
 		box.firstChild.textContent = name;
 		box.lastChild.textContent = unread > 0 ? unread.toLocaleString(lang) + ' ' + texts.unread : '';
 	}
 
 	/**
-	 * Übernimmt den gespeicherten Zustand der Seitenleiste vorab. FreshRSS setzt
-	 * ihn erst, wenn main.js läuft (init_nav_menu); bis dahin stünde die Leiste
-	 * da und Werkzeugleiste und Raster sprängen danach um ihre Breite. Gleiche
-	 * Regel wie dort, main.js findet den Zustand danach schon vor.
+	 * Applies the saved state of the sidebar early. FreshRSS only sets it once
+	 * main.js runs (init_nav_menu); until then the sidebar would be visible, and
+	 * toolbar and grid would jump by its width afterwards. Same rule as there, so
+	 * main.js finds the state already in place.
 	 */
 	function applyAsideState() {
 		const aside = document.querySelector('.aside');
@@ -429,37 +429,37 @@
 		}
 	}
 
-	/* === Wechsel ohne Neuladen
-	 * Filter, Feeds und Kategorien laden die neue Ansicht im Hintergrund; getauscht
-	 * werden nur Raster, Werkzeugleiste, Markierungen der Seitenleiste, Suchfelder
-	 * und Titel. Bei allem Unerwarteten lädt die Seite normal neu. Abschalten:
-	 * localStorage.setItem('freshtiles-nav', 'off').
-	 * Nutzt Globale aus FreshRSS’ main.js: context, pending_entries, mark_read_queue,
+	/* === Switching without a reload
+	 * Filters, feeds and categories load the new view in the background; only the
+	 * grid, the toolbar, the highlights in the sidebar, the search fields and the
+	 * title are replaced. If anything unexpected happens, the page loads normally.
+	 * To turn this off: localStorage.setItem('freshtiles-nav', 'off').
+	 * Uses globals from FreshRSS’ main.js: context, pending_entries, mark_read_queue,
 	 * send_mark_queue_tick, send_mark_read_queue_timeout, load_more, init_load_more,
 	 * toggle_bigMarkAsRead_button, enforce_referrer_allowlist, toggle_aside_click. */
 
-	/** Bereiche, deren Links eine andere Ansicht ins Raster holen */
+	/** Areas whose links bring another view into the grid */
 	const NAV_SCOPE = '#nav_menu_actions, #aside_feed, #new-article';
-	/** Bleiben in der Werkzeugleiste: FreshRSS bindet Ereignisse direkt an sie */
+	/** Stay in the toolbar: FreshRSS binds events directly to them */
 	const NAV_KEEP = '#nav_menu_toggle_aside, #nav_menu_actualize, .freshtiles-heading';
-	/** Feed-Menüs, die FreshRSS erst beim ersten Klick aus einer Vorlage einsetzt */
+	/** Feed menus that FreshRSS only inserts from a template on the first click */
 	const LAZY_MENU = 'ul.dropdown-menu, a.dropdown-close';
 
-	/** Adresse der angezeigten Ansicht ohne Anker */
+	/** Address of the current view without the hash */
 	let shownUrl = '';
-	/** @type {AbortController|null} laufender Wechsel */
+	/** @type {AbortController|null} switch in progress */
 	let pending = null;
 
 	/**
 	 * @param {string} href
-	 * @returns {string} Adresse ohne Anker
+	 * @returns {string} address without the hash
 	 */
 	function withoutHash(href) {
 		return href.split('#')[0];
 	}
 
 	/**
-	 * Ob die Adresse eine Normalansicht dieser Instanz ist (Feed, Kategorie, Filter).
+	 * Whether the address is a normal view of this instance (feed, category, filter).
 	 * @param {URL} url
 	 * @returns {boolean}
 	 */
@@ -471,10 +471,10 @@
 	}
 
 	/**
-	 * Schickt gesammelte Gelesen-Markierungen sofort ab und wartet, bis FreshRSS
-	 * alle laufenden Markierungen (auch Favoriten) beantwortet hat: Die Antwort
-	 * sucht die Kacheln per ID, nach dem Austausch fehlten sie.
-	 * @returns {Promise<void>} schlägt nach 5 s ohne Antwort fehl
+	 * Sends collected read marks at once and waits until FreshRSS has an answer for
+	 * all pending marks (favourites included): the answer looks up the tiles by ID,
+	 * and after the replacement they would be missing.
+	 * @returns {Promise<void>} rejects after 5 s without an answer
 	 */
 	async function settleMarks() {
 		if (typeof pending_entries === 'undefined') {
@@ -493,18 +493,18 @@
 		}
 	}
 
-	/** @returns {boolean} ob FreshRSS gerade Kacheln nachlädt (die landeten sonst in der neuen Ansicht) */
+	/** @returns {boolean} whether FreshRSS is loading more tiles (they would end up in the new view) */
 	function loadingMore() {
 		return typeof load_more !== 'undefined' && load_more;
 	}
 
 	/**
-	 * Ordnet zwei gleich aufgebaute Bäume einander zu.
-	 * @param {Element} a vorhandenes Element
-	 * @param {Element} b Gegenstück aus der neuen Seite
+	 * Matches two trees of the same structure with each other.
+	 * @param {Element} a existing element
+	 * @param {Element} b counterpart from the new page
 	 * @param {Array<Element[]>} [pairs]
-	 * @returns {Array<Element[]>} Paare [vorhanden, neu]
-	 * @throws {Error} wenn der Aufbau abweicht
+	 * @returns {Array<Element[]>} pairs of [existing, new]
+	 * @throws {Error} if the structure differs
 	 */
 	function pairUp(a, b, pairs = []) {
 		let kids = [...a.children];
@@ -520,8 +520,8 @@
 	}
 
 	/**
-	 * Ob ein Attribut der Seitenleiste dem Browser gehört: FreshRSS merkt sich
-	 * aufgeklappte Kategorien selbst (Klasse und Höhe der Liste, Pfeil-Icon).
+	 * Whether an attribute in the sidebar belongs to the browser: FreshRSS itself
+	 * remembers unfolded categories (class and height of the list, arrow icon).
 	 * @param {Element} el
 	 * @param {string} name
 	 * @returns {boolean}
@@ -532,8 +532,8 @@
 	}
 
 	/**
-	 * Überträgt die Attribute der neuen Seitenleiste (aktiver Eintrag, Zähler,
-	 * Links mit Filter) auf die vorhandene; ausgeblendet bleibt ausgeblendet.
+	 * Copies the attributes of the new sidebar (active entry, counters, links with
+	 * filters) to the existing one; a hidden sidebar stays hidden.
 	 * @param {Array<Element[]>} pairs
 	 */
 	function syncAside(pairs) {
@@ -558,10 +558,10 @@
 	}
 
 	/**
-	 * Kategorien, deren Auswahl sich ändert, und ob FreshRSS sie danach offen
-	 * zeigen würde (Einstellung „Kategorien aufklappen“). Vor syncAside lesen.
+	 * Categories whose selection changes, and whether FreshRSS would show them
+	 * unfolded afterwards (setting “Categories to unfold”). Read before syncAside.
 	 * @param {Array<Element[]>} pairs
-	 * @returns {Array<[Element, boolean]>} [Kategorie, soll offen sein]
+	 * @returns {Array<[Element, boolean]>} [category, should be open]
 	 */
 	function changedCategories(pairs) {
 		return pairs
@@ -571,8 +571,8 @@
 	}
 
 	/**
-	 * Klappt Kategorien wie beim Seitenaufbau auf oder zu, über den Pfeil von
-	 * FreshRSS: so laufen dessen Animation und Merkfunktion mit.
+	 * Folds or unfolds categories as on page load, using the arrow of FreshRSS: that
+	 * way its animation and its memory of the state work as well.
 	 * @param {Array<[Element, boolean]>} changes
 	 */
 	function foldCategories(changes) {
@@ -585,8 +585,8 @@
 	}
 
 	/**
-	 * Übernimmt die versteckten Felder der Suche (Ansicht, Feed, Filter), damit
-	 * eine Suche in der neuen Ansicht sucht.
+	 * Copies the hidden fields of the search (view, feed, filter), so that a search
+	 * looks in the new view.
 	 * @param {Document} doc
 	 */
 	function syncSearch(doc) {
@@ -602,9 +602,9 @@
 	}
 
 	/**
-	 * Tauscht die angezeigte Ansicht gegen die aus doc.
+	 * Replaces the current view with the one from doc.
 	 * @param {Document} doc
-	 * @throws {Error} wenn doc nicht passt (dann ist noch nichts verändert)
+	 * @throws {Error} if doc does not fit (nothing has been changed by then)
 	 */
 	function swap(doc) {
 		const aside = document.getElementById('aside_feed');
@@ -616,7 +616,7 @@
 			nextStream.classList.contains('alert-warn') || typeof init_load_more !== 'function') {
 			throw new Error('structure');
 		}
-		// Gleiche Sitzung, sonst wären Formulare und Markierungen ungültig
+		// Same session, otherwise forms and marks would be invalid
 		const vars = JSON.parse(doc.getElementById('jsonVars')?.textContent || '{}');
 		if (!vars.context?.csrf || vars.context.csrf !== context.csrf) {
 			throw new Error('session');
@@ -638,7 +638,7 @@
 		const folds = changedCategories(pairs);
 		syncAside(pairs);
 		foldCategories(folds);
-		// Mobil liegt die Seitenleiste über dem Inhalt: nach der Auswahl schließen
+		// On mobile the sidebar lies on top of the content: close it after a selection
 		if (window.matchMedia(NARROW).matches && aside.classList.contains('visible') &&
 			typeof toggle_aside_click === 'function') {
 			toggle_aside_click(false);
@@ -648,7 +648,7 @@
 		if (typeof enforce_referrer_allowlist === 'function') {
 			enforce_referrer_allowlist(fresh);
 		}
-		// Wie beim Seitenaufbau: im normalen Raster messen, dann umschalten
+		// As on page load: measure in the normal grid, then switch
 		stream.className = fresh.className;
 		stream.replaceChildren(...fresh.childNodes);
 		window.scrollTo({ top: 0, behavior: 'instant' });
@@ -662,15 +662,15 @@
 			toggle_bigMarkAsRead_button();
 		}
 		updateHeading();
-		// FreshRSS stellt die gemerkte Scrollhöhe der Seitenleiste beim nächsten
-		// echten Seitenaufbau wieder her; hier ist sie nie verlassen worden
+		// On the next real page load FreshRSS restores the saved scroll position of the
+		// sidebar; here the sidebar was never left
 		sessionStorage.removeItem('FreshRSS_sidebar_scrollTop');
 	}
 
 	/**
-	 * Öffnet eine Normalansicht ohne Neuladen; geht etwas schief, normal.
+	 * Opens a normal view without a reload; if something goes wrong, with one.
 	 * @param {string} href
-	 * @param {boolean} push neuer Verlaufseintrag (nicht bei Zurück/Vor)
+	 * @param {boolean} push new history entry (not for back and forward)
 	 */
 	async function go(href, push) {
 		pending?.abort();
@@ -713,8 +713,8 @@
 	}
 
 	/**
-	 * Fängt Klicks auf Filter, Feeds und Kategorien ab. Läuft nach FreshRSS’
-	 * eigenen Handlern (Bubbling): Was die verhindert haben, bleibt unberührt.
+	 * Catches clicks on filters, feeds and categories. Runs after FreshRSS’ own
+	 * handlers (bubbling): whatever they have prevented stays untouched.
 	 * @param {MouseEvent} e
 	 */
 	function onNavClick(e) {
@@ -734,14 +734,14 @@
 		go(url.href, true);
 	}
 
-	/** Zurück und Vor zwischen Ansichten, ebenfalls ohne Neuladen. */
+	/** Back and forward between views, also without a reload. */
 	function onPopState() {
 		if (withoutHash(location.href) !== shownUrl) {
 			go(location.href, false);
 		}
 	}
 
-	/** Richtet die Seite ein und gibt sie danach frei (freshtiles.css hält sie bis dahin zurück). */
+	/** Sets up the page and then reveals it (freshtiles.css holds it back until then). */
 	function init() {
 		try {
 			setup();
@@ -779,7 +779,7 @@
 			if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) {
 				return;
 			}
-			// Ein offenes Dropdown (per :target) hat Vorrang.
+			// An open dropdown (via :target) takes precedence.
 			if (document.querySelector('.dropdown-target:target')) {
 				return;
 			}
@@ -787,7 +787,7 @@
 			closeArticle();
 		});
 
-		// Der abgedunkelte Hintergrund ist ein Pseudo-Element von body.
+		// The dimmed background is a pseudo-element of body.
 		document.addEventListener('click', (e) => {
 			if (e.target === document.body && activeArticle()) {
 				closeArticle();
@@ -799,10 +799,10 @@
 			return;
 		}
 
-		// FreshRSS scrollt beim Öffnen und Schließen zur Kachel. Der Artikel
-		// erscheint hier im Lesebereich, also bleibt das Raster bei Klicks stehen;
-		// sonst gälten die überscrollten Kacheln je nach Einstellung als gelesen.
-		// Merken vor stream.onclick (Capture), zurücksetzen danach (Bubbling an document).
+		// FreshRSS scrolls to the tile when opening and closing. Here the article
+		// appears in the reading pane, so the grid stays in place on clicks; otherwise
+		// the tiles scrolled past would count as read, depending on the settings.
+		// Remember before stream.onclick (capture), reset afterwards (bubbling at document).
 		let keepY = null;
 		stream.addEventListener('click', (e) => {
 			keepY = e.target instanceof Element && e.target.closest('.flux_header') ? window.scrollY : null;
@@ -831,15 +831,15 @@
 		sizes.observe(stream);
 		const children = [...stream.children];
 		children.forEach(prepare);
-		// Im normalen Raster messen (gleiche Spaltenbreite, align-items: start),
-		// erst dann aufs versetzte umschalten
+		// Measure in the normal grid (same column width, align-items: start),
+		// and only then switch to the staggered one
 		fitNow(children);
 		stream.classList.add('freshtiles-masonry');
 
 		new MutationObserver((records) => {
 			for (const record of records) {
 				record.addedNodes.forEach((node) => {
-					// Nur nachgeladene Kacheln blenden ein (Animation in freshtiles.css)
+					// Only tiles loaded later fade in (animation in freshtiles.css)
 					if (node instanceof Element && node.classList.contains('flux')) {
 						node.classList.add('freshtiles-new');
 					}
@@ -862,7 +862,7 @@
 		}
 	}
 
-	// FreshRSS lädt Theme-Skripte async; DOMContentLoaded kann schon vorbei sein.
+	// FreshRSS loads theme scripts async; DOMContentLoaded may already be over.
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', init);
 	} else {
