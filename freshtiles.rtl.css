@@ -157,6 +157,7 @@ html {
 /* Seiteninhalt unsichtbar, bis freshtiles.js Seitenleiste, Überschrift und Raster
  * gesetzt hat (.freshtiles-ready); sonst springt er beim Seitenaufbau. Fehlt das
  * Skript, erscheint er nach --freshtiles-hold trotzdem (Animation ohne fill-mode endet). */
+
 html:not(.freshtiles-ready) #global {
 	animation: freshtiles-hold var(--freshtiles-hold) step-end;
 }
@@ -205,14 +206,14 @@ label {
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="submit"], [type="button"], [type="reset"]),
 select,
 textarea {
-	box-sizing: border-box;
-	min-height: var(--freshtiles-control-height);
 	padding: .4rem .7rem;
 	background: var(--freshtiles-surface);
-	border: 1px solid var(--freshtiles-border-strong);
-	border-radius: var(--freshtiles-radius-sm);
 	color: var(--freshtiles-text);
 	font: inherit;
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-sm);
+	box-sizing: border-box;
+	min-height: var(--freshtiles-control-height);
 }
 
 input:focus,
@@ -293,17 +294,17 @@ th {
 
 /*=== Schaltflächen */
 .btn {
-	box-sizing: border-box;
-	min-height: var(--freshtiles-control-height);
-	min-width: var(--freshtiles-control-height);
 	margin: 0;
 	padding: .4rem .7rem;
 	background: var(--freshtiles-surface-2);
+	color: var(--freshtiles-text-muted);
+	font-size: .9rem;
 	border: 1px solid var(--freshtiles-border-strong);
 	border-radius: var(--freshtiles-radius-sm);
 	box-shadow: none;
-	color: var(--freshtiles-text-muted);
-	font-size: .9rem;
+	box-sizing: border-box;
+	min-height: var(--freshtiles-control-height);
+	min-width: var(--freshtiles-control-height);
 	font-weight: 500;
 	line-height: 1.2;
 	text-align: center;
@@ -403,15 +404,15 @@ th {
 }
 
 .nav-list .item {
-	width: auto;
 	margin: 1px .5rem;
+	width: auto;
 	border-radius: var(--freshtiles-radius-sm);
 }
 
 .nav-list .item > a,
 .nav-list .item .as-link {
-	display: block;
 	padding: 0 .75rem;
+	display: block;
 	color: var(--freshtiles-text-muted);
 	text-decoration: none;
 }
@@ -461,10 +462,10 @@ th {
 	margin: .4rem 0 0;
 	padding: .35rem;
 	background: var(--freshtiles-surface-pop);
+	font-size: .9rem;
 	border: 1px solid var(--freshtiles-border-strong);
 	border-radius: var(--freshtiles-radius-md);
 	box-shadow: var(--freshtiles-shadow-pop);
-	font-size: .9rem;
 	text-align: right;
 }
 
@@ -487,8 +488,8 @@ th {
 .dropdown-menu > .item > span,
 .dropdown-menu > .item .as-link,
 .dropdown-section .item > a {
-	display: block;
 	padding: .4rem .75rem;
+	display: block;
 	color: var(--freshtiles-text-muted);
 	line-height: 1.4;
 	text-decoration: none;
@@ -522,6 +523,7 @@ th {
 
 /* Menü mit Abschnitten (Einstellungen oben rechts): Linie über dem Abschnitt
  * statt eigener Trennzeile */
+
 .dropdown-section ~ .dropdown-section {
 	padding-top: .3rem;
 }
@@ -544,10 +546,10 @@ th {
 .alert {
 	padding: .75rem 1rem;
 	background: var(--freshtiles-surface);
-	border: 1px solid var(--freshtiles-border-strong);
-	border-radius: var(--freshtiles-radius-sm);
 	color: var(--freshtiles-text);
 	font-size: .9rem;
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-sm);
 }
 
 /* In Einstellungsseiten bündig mit Überschrift und Boxen statt 90 % zentriert */
@@ -603,8 +605,8 @@ th {
 
 .pagination .item a {
 	display: block;
-	border-radius: var(--freshtiles-radius-sm);
 	color: var(--freshtiles-text-muted);
+	border-radius: var(--freshtiles-radius-sm);
 	font-style: normal;
 	line-height: 2.5;
 	text-decoration: none;
@@ -639,9 +641,9 @@ th {
 }
 
 .drop-section > .box {
-	width: auto;
-	max-width: none;
 	margin: 0;
+	max-width: none;
+	width: auto;
 }
 
 .drop-section > .box.double-width,
@@ -672,31 +674,45 @@ th {
  * Eintrag unten setzen --freshtiles-on; alle anderen bleiben unverändert, weil die
  * Deklarationen mit var(--freshtiles-on) ohne Wert ungültig werden.
  */
+
 img.icon {
 	object-position: var(--freshtiles-on) right -9999px top 0;
 	background: var(--freshtiles-on) currentColor;
-	-webkit-mask: var(--freshtiles-on) var(--freshtiles-icon) center / contain no-repeat content-box;
 	mask: var(--freshtiles-on) var(--freshtiles-icon) center / contain no-repeat content-box;
 }
 
 img.icon[src*="/search.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/search.svg"); }
+
 img.icon[src*="/configure.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/configure.svg"); }
+
 #aside_feed img.icon[src*="/configure.svg"],
 .flux img.icon[src*="/configure.svg"] { --freshtiles-icon: url("icons/more.svg"); }
+
 img.icon[src*="/close.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-close); }
+
 img.icon[src*="/logout.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/logout.svg"); }
+
 img.icon[src*="/add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/add.svg"); }
+
 img.icon[src*="/all.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/all.svg"); }
+
 img.icon[src*="/important.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/important.svg"); }
+
 img.icon[src*="/starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/starred.svg"); }
+
 img.icon[src*="/non-starred.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/non-starred.svg"); }
+
 img.icon[src*="/read.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/read.svg"); }
+
 img.icon[src*="/unread.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/unread.svg"); }
+
 img.icon[src*="/down.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-down); }
+
 img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-up); }
 
 /* Pfeil der Kategorien: zu nach rechts, offen nach unten; dreht im Takt der
  * aufklappenden Liste (FreshRSS tauscht nur das Bild von down auf up) */
+
 #aside_feed .tree-folder-title > .dropdown-toggle > img.icon {
 	--freshtiles-icon: var(--freshtiles-icon-down);
 	transition: rotate var(--freshtiles-slow) var(--freshtiles-ease);
@@ -705,30 +721,48 @@ img.icon[src*="/up.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtile
 #aside_feed .tree-folder-title > .dropdown-toggle > img.icon[src*="/down.svg"] {
 	rotate: 90deg;
 }
+
 img.icon[src*="/prev.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/prev.svg"); }
+
 img.icon[src*="/next.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/next.svg"); }
+
 img.icon[src*="/label.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/label.svg"); }
+
 img.icon[src*="/tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/tag.svg"); }
+
 img.icon[src*="/category.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/category.svg"); }
+
 img.icon[src*="/help.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/help.svg"); }
+
 img.icon[src*="/bookmark-tag.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/bookmark-tag.svg"); }
+
 img.icon[src*="/bookmark-add.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/bookmark-add.svg"); }
+
 img.icon[src*="/view-normal.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-normal.svg"); }
+
 img.icon[src*="/view-global.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-global.svg"); }
+
 img.icon[src*="/view-reader.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/view-reader.svg"); }
+
 img.icon[src*="/sort-down.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/sort-down.svg"); }
+
 img.icon[src*="/sort-up.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/sort-up.svg"); }
+
 img.icon[src*="/refresh.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/refresh.svg"); }
+
 img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/link.svg"); }
+
 img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/share.svg"); }
+
 img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/rss.svg"); }
+
 img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/filter.svg"); }
 
 
 /*=== Kopfzeile */
 .header {
-	height: var(--freshtiles-header-h);
 	background: var(--freshtiles-bg);
+	height: var(--freshtiles-header-h);
 	border-bottom: 1px solid var(--freshtiles-border);
 }
 
@@ -750,10 +784,10 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 .header > .item.title a {
-	display: inline-flex;
-	align-items: center;
 	padding: .3rem .4rem;
+	display: inline-flex;
 	border-radius: var(--freshtiles-radius-sm);
+	align-items: center;
 	text-decoration: none;
 }
 
@@ -812,6 +846,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /*=== Rahmen am Desktop: Seitenleiste bleibt beim Scrollen stehen */
+
 @media (min-width: 841px) {
 	#global {
 		display: grid;
@@ -826,15 +861,15 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	}
 
 	#global > .aside {
+		display: flex;
+		width: var(--width-aside);
+		height: 100dvh;
 		grid-column: 1;
 		grid-row: 1 / span 12;
 		position: sticky;
 		top: 0;
 		box-sizing: border-box;
-		width: var(--width-aside);
-		display: flex;
 		flex-direction: column;
-		height: 100dvh;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
@@ -858,6 +893,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 	/* Nur die Feedliste scrollt (FreshRSS merkt sich ihre Position), die
 	 * Buttons darüber bleiben stehen */
+
 	#global > .aside > .mark-read-aside {
 		display: flex;
 		flex: 1;
@@ -867,6 +903,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 	/* Unten so viel Luft wie die Kopfzeile hoch ist: Vor dem ersten Scrollen
 	 * ragt die Seitenleiste um diese Höhe unter die Pfeilleiste */
+
 	#global > .aside #sidebar {
 		flex: 1;
 		min-height: 0;
@@ -882,6 +919,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 	/* Leiste mit nur dem Seitenleisten-Umschalter (Einstellungsseiten) ist
 	 * laut Grundgerüst nur mobil sichtbar */
+
 	.nav_menu.nav_mobile {
 		display: none;
 	}
@@ -900,20 +938,20 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #aside_feed > .configure-feeds {
+	margin: 0 .75rem .9rem;
 	display: flex;
 	gap: .35rem;
-	margin: 0 .75rem .9rem;
 }
 
 #aside_feed > .configure-feeds .btn {
+	background: var(--freshtiles-surface);
 	display: inline-flex;
+	color: var(--freshtiles-text-muted);
+	border: 1px solid var(--freshtiles-border);
+	border-radius: var(--freshtiles-radius-sm);
 	align-items: center;
 	justify-content: center;
 	min-height: 2.1rem;
-	background: var(--freshtiles-surface);
-	border: 1px solid var(--freshtiles-border);
-	border-radius: var(--freshtiles-radius-sm);
-	color: var(--freshtiles-text-muted);
 	font-weight: 500;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), border-color var(--freshtiles-fast);
 }
@@ -1011,11 +1049,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 .aside .category .title:not([data-unread="0"])::after,
 .aside .feed .item-title:not([data-unread="0"])::after {
 	padding: 0 .5rem;
-	border: 0;
-	border-radius: var(--freshtiles-radius-pill);
 	background: var(--freshtiles-surface-2);
 	color: var(--freshtiles-text-muted);
 	font-size: .75rem;
+	border: 0;
+	border-radius: var(--freshtiles-radius-pill);
 	font-weight: 500;
 	line-height: 1.6;
 	font-variant-numeric: tabular-nums;
@@ -1031,7 +1069,6 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 #nav_entries {
 	box-sizing: border-box;
 	background: color-mix(in srgb, var(--freshtiles-sidebar) 85%, transparent);
-	-webkit-backdrop-filter: var(--freshtiles-glass);
 	backdrop-filter: var(--freshtiles-glass);
 	border-top: 1px solid var(--freshtiles-border);
 	border-left: 1px solid var(--freshtiles-border);
@@ -1065,48 +1102,48 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /*=== Werkzeugleiste über den Artikeln */
 .nav_menu {
+	padding: .55rem 1.5rem;
+	background: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
+	display: flex;
+	border-bottom: 1px solid var(--freshtiles-border);
 	position: sticky;
 	top: 0;
 	z-index: 40;
-	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: .5rem;
 	box-sizing: border-box;
 	min-height: var(--freshtiles-bar-h);
-	padding: .55rem 1.5rem;
-	background: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
-	-webkit-backdrop-filter: var(--freshtiles-glass);
 	backdrop-filter: var(--freshtiles-glass);
-	border-bottom: 1px solid var(--freshtiles-border);
 	text-align: right;
 }
 
 /* Die Erweiterung FixedNavMenu setzt beim Scrollen .sticker (position: fixed);
  * die Leiste klebt hier ohnehin, fixed würde sie aus dem Raster lösen */
+
 .nav_menu.sticker {
 	position: sticky;
 }
 
 .nav_menu .group {
-	display: inline-flex;
-	align-items: center;
-	gap: 2px;
 	margin: 0;
 	padding: 3px;
 	background: var(--freshtiles-surface);
+	display: inline-flex;
 	border: 1px solid var(--freshtiles-border);
 	border-radius: var(--freshtiles-radius-md);
+	align-items: center;
+	gap: 2px;
 }
 
 .nav_menu .group .btn {
-	min-width: 2.1rem;
-	min-height: 2.1rem;
 	padding: .35rem .5rem;
 	background: transparent;
+	color: var(--freshtiles-text-muted);
 	border: 0;
 	border-radius: var(--freshtiles-radius-sm);
-	color: var(--freshtiles-text-muted);
+	min-width: 2.1rem;
+	min-height: 2.1rem;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), box-shadow var(--freshtiles-fast);
 }
 
@@ -1117,8 +1154,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 .nav_menu .group .btn.active {
 	background: var(--freshtiles-surface-3);
-	box-shadow: inset 0 0 0 1px var(--freshtiles-border-strong);
 	color: var(--freshtiles-accent-text);
+	box-shadow: inset 0 0 0 1px var(--freshtiles-border-strong);
 }
 
 /* Reihenfolge: Seitenleiste ein/aus, Titel, Filter, Ansicht, Sortierung,
@@ -1134,8 +1171,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 .nav_menu #nav_menu_toggle_aside .btn.active {
 	background: transparent;
-	box-shadow: none;
 	color: var(--freshtiles-text-muted);
+	box-shadow: none;
 }
 
 .nav_menu #nav_menu_toggle_aside .btn:hover {
@@ -1145,6 +1182,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* freshtiles.js setzt die Überschrift erst nach dem Seitenaufbau ein; sie füllt nur
  * den freien Platz (Basis 0) und verschiebt so weder Buttons noch Zeilen */
+
 .freshtiles-heading {
 	order: 1;
 	display: flex;
@@ -1200,10 +1238,10 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Hauptaktion als Pille mit Haken; Menüpfeil daneben */
 .nav_menu .nav_menu_read_all .btn {
-	min-height: 2.35rem;
 	background: var(--freshtiles-accent);
-	border: 0;
 	color: var(--freshtiles-on-accent);
+	border: 0;
+	min-height: 2.35rem;
 	transition: background-color var(--freshtiles-fast);
 }
 
@@ -1213,20 +1251,19 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 .nav_menu .nav_menu_read_all .read_all {
+	padding: .45rem 1rem .45rem .9rem;
 	display: inline-flex;
+	border-radius: 0 var(--freshtiles-radius-pill) var(--freshtiles-radius-pill) 0;
 	align-items: center;
 	gap: .45rem;
-	padding: .45rem 1rem .45rem .9rem;
-	border-radius: 0 var(--freshtiles-radius-pill) var(--freshtiles-radius-pill) 0;
 	font-weight: 600;
 }
 
 .nav_menu .nav_menu_read_all .read_all::before {
-	content: "";
+	background: currentColor;
 	width: 1rem;
 	height: 1rem;
-	background: currentColor;
-	-webkit-mask: var(--freshtiles-icon-check) center / contain no-repeat;
+	content: "";
 	mask: var(--freshtiles-icon-check) center / contain no-repeat;
 }
 
@@ -1239,11 +1276,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /*=== Kachelraster (Normalansicht) */
 #stream.normal {
+	padding: 1.25rem 1.5rem 4rem;
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(var(--freshtiles-card-min), 100%), 1fr));
 	gap: var(--freshtiles-gap);
 	align-items: start;
-	padding: 1.25rem 1.5rem 4rem;
 }
 
 /* Versetztes Raster: freshtiles.js setzt je Element grid-row-end: span n */
@@ -1254,6 +1291,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Wechsel ohne Neuladen (freshtiles.js): altes Raster gedimmt, bis das neue steht;
  * erst nach kurzer Verzögerung, damit schnelle Wechsel nicht blinken */
+
 #stream.normal.freshtiles-loading {
 	opacity: .45;
 	pointer-events: none;
@@ -1270,20 +1308,20 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Tagestrenner mit auslaufender Linie */
 #stream.normal > .transition {
-	display: flex;
-	align-items: center;
-	gap: .75rem;
 	padding: 1rem .15rem .15rem;
 	background: none;
+	display: flex;
 	border: 0;
+	align-items: center;
+	gap: .75rem;
 }
 
 #stream.normal > .transition::after {
+	background: var(--freshtiles-border);
+	height: 1px;
 	content: "";
 	flex: 1;
 	order: 1;
-	height: 1px;
-	background: var(--freshtiles-border);
 }
 
 #stream.normal > .transition .name {
@@ -1299,41 +1337,40 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Hinweis auf neue Artikel als schwebende Pille */
 #new-article {
+	margin: 0;
+	padding: 0;
+	background: none;
+	max-width: calc(100vw - 2rem);
+	width: max-content;
+	border: 0;
 	position: fixed;
 	z-index: 45;
 	top: calc(var(--freshtiles-header-h) + var(--freshtiles-bar-h) + .9rem);
 	right: calc(50% + var(--width-aside) / 2);
-	width: max-content;
-	max-width: calc(100vw - 2rem);
-	margin: 0;
-	padding: 0;
-	background: none;
-	border: 0;
 	translate: 50% 0;
 	animation: freshtiles-drop var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
 
 #new-article > a {
-	display: inline-flex;
-	align-items: center;
-	gap: .5rem;
 	padding: .55rem 1.1rem;
 	background: var(--freshtiles-accent);
-	border-radius: var(--freshtiles-radius-pill);
-	box-shadow: var(--freshtiles-shadow-pop);
+	display: inline-flex;
 	color: var(--freshtiles-on-accent);
 	font-size: .86rem;
+	border-radius: var(--freshtiles-radius-pill);
+	box-shadow: var(--freshtiles-shadow-pop);
+	align-items: center;
+	gap: .5rem;
 	font-weight: 600;
 	text-decoration: none;
 	transition: background-color var(--freshtiles-fast);
 }
 
 #new-article > a::before {
-	content: "";
+	background: currentColor;
 	width: 1rem;
 	height: 1rem;
-	background: currentColor;
-	-webkit-mask: var(--freshtiles-icon-arrow-up) center / contain no-repeat;
+	content: "";
 	mask: var(--freshtiles-icon-arrow-up) center / contain no-repeat;
 }
 
@@ -1343,17 +1380,16 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /*=== Kacheln */
 #stream.normal .flux {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
 	background: var(--freshtiles-surface);
+	display: flex;
 	border: 1px solid var(--freshtiles-border);
 	border-radius: var(--freshtiles-radius);
 	box-shadow: var(--freshtiles-shadow);
+	position: relative;
+	flex-direction: column;
+	min-width: 0;
 	overflow: clip;
-	transition:
-		background-color var(--freshtiles-fast),
+	transition: background-color var(--freshtiles-fast),
 		border-color var(--freshtiles-fast),
 		box-shadow var(--freshtiles-slow) var(--freshtiles-ease),
 		translate var(--freshtiles-slow) var(--freshtiles-ease);
@@ -1363,6 +1399,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
  * beim Seitenaufbau stehen sofort, sonst blinkt jeder Seitenwechsel.
  * Ohne fill-mode: eine gehaltene Animation bildet eine eigene Ebene, der
  * Lesebereich läge dann unter der Abdunkelung */
+
 #stream.normal .flux.freshtiles-new {
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease);
 }
@@ -1375,6 +1412,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* translate und Animation würden den Lesebereich (position: fixed) an die
  * Kachel binden; deshalb sofort zurück, sobald der Artikel offen ist */
+
 #stream.normal .flux.active {
 	translate: none;
 	transition: none;
@@ -1389,6 +1427,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 /* Ein offenes Menü (Labels, Teilen) ragt über die Kachel hinaus, die Ecken rundet
  * so lange das Bild selbst. Ohne translate, sonst füllte .dropdown-close
  * (position: fixed, schließt beim Klick daneben) nur die Kachel */
+
 #stream.normal .flux:has(.flux_header .dropdown-target:target) {
 	z-index: 30;
 	overflow: visible;
@@ -1400,29 +1439,28 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header {
+	padding: 0 var(--freshtiles-card-pad) .5rem;
+	background: none;
 	display: grid;
+	width: auto;
+	border: 0;
 	flex: 1;
 	grid-template-columns: auto auto auto auto minmax(0, 1fr) auto;
 	grid-template-rows: auto auto auto 1fr auto;
-	grid-template-areas:
-		"thumb thumb thumb thumb thumb thumb"
+	grid-template-areas: "thumb thumb thumb thumb thumb thumb"
 		"site  site  site  site  site  date"
 		"title title title title title title"
 		"sum   sum   sum   sum   sum   sum"
 		"read  star  lab   share .     link";
 	align-items: center;
 	box-sizing: border-box;
-	width: auto;
-	padding: 0 var(--freshtiles-card-pad) .5rem;
-	background: none;
-	border: 0;
 	cursor: pointer;
 }
 
 #stream.normal .flux .flux_header > .item {
+	padding: 0;
 	width: auto;
 	min-width: 0;
-	padding: 0;
 	line-height: normal;
 	white-space: normal;
 }
@@ -1432,12 +1470,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header > .item.thumbnail {
-	grid-area: thumb;
-	height: auto;
 	margin: 0 calc(-1 * var(--freshtiles-card-pad)) .1rem;
+	background: var(--freshtiles-surface-2);
+	height: auto;
+	grid-area: thumb;
 	aspect-ratio: var(--freshtiles-thumb-ratio);
 	overflow: hidden;
-	background: var(--freshtiles-surface-2);
 }
 
 .flux .flux_header > .item.thumbnail.square {
@@ -1453,12 +1491,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header > .item.thumbnail img {
+	padding: 0;
+	background: none;
 	display: block;
 	width: 100%;
 	height: 100%;
-	padding: 0;
 	object-fit: cover;
-	background: none;
 	transition: scale .6s var(--freshtiles-ease), filter var(--freshtiles-slow);
 }
 
@@ -1476,12 +1514,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header > .item.website .item-element {
-	display: flex;
-	align-items: center;
-	gap: .5rem;
 	padding: 0;
+	display: flex;
 	color: var(--freshtiles-text-muted);
 	font-size: .78rem;
+	align-items: center;
+	gap: .5rem;
 	font-weight: 500;
 	line-height: 1.25;
 	text-decoration: none;
@@ -1489,12 +1527,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Punkt für ungelesen; der Platz bleibt reserviert, damit nichts springt */
 #stream.normal .flux .flux_header > .item.website .item-element::before {
-	content: "";
-	flex: none;
+	background: var(--freshtiles-accent);
 	width: .45rem;
 	height: .45rem;
 	border-radius: 50%;
-	background: var(--freshtiles-accent);
+	content: "";
+	flex: none;
 	opacity: 0;
 	scale: .3;
 	transition: opacity var(--freshtiles-slow) var(--freshtiles-ease), scale var(--freshtiles-slow) var(--freshtiles-ease);
@@ -1506,9 +1544,9 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header > .item.website .favicon {
+	padding: 0;
 	width: 16px;
 	height: 16px;
-	padding: 0;
 	border-radius: 4px;
 	filter: none;
 }
@@ -1522,27 +1560,27 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header .item-element.date {
-	display: block;
-	grid-area: date;
 	padding: .95rem .6rem 0 0;
+	display: block;
 	color: var(--freshtiles-text-faint);
 	font-size: .76rem;
+	grid-area: date;
 	line-height: 1.25;
 	text-align: left;
 	white-space: nowrap;
 }
 
 #stream.normal .flux .flux_header .item-element.title {
-	grid-area: title;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	overflow: hidden;
 	padding: .45rem 0 0;
 	background: none;
+	display: -webkit-box;
 	color: var(--freshtiles-text);
 	font-family: var(--freshtiles-font-display);
 	font-size: 1.05rem;
+	grid-area: title;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
 	font-weight: 640;
 	line-height: 1.32;
 	letter-spacing: -.01em;
@@ -1555,6 +1593,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 /* Gelesen: Titel leiser und schlanker (Kontrast 5,7 : 1 statt 10,9 : 1),
  * Zusammenfassung unverändert lesbar; dazu fehlt der Punkt und das Bild ist
  * entsättigt und abgedunkelt (Regel am Vorschaubild) */
+
 #stream.normal .flux:not(.not_read) .flux_header .item-element.title {
 	color: var(--freshtiles-text-muted);
 	font-weight: 520;
@@ -1567,15 +1606,15 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 #stream.normal .flux .flux_header .summary {
+	margin: .4rem 0 0;
+	display: -webkit-box;
+	color: var(--freshtiles-text-muted);
+	font-size: .88rem;
 	grid-area: sum;
 	align-self: start;
-	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 6;
 	overflow: hidden;
-	margin: .4rem 0 0;
-	color: var(--freshtiles-text-muted);
-	font-size: .88rem;
 	line-height: 1.55;
 	white-space: normal;
 }
@@ -1620,11 +1659,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 #stream.normal .flux .flux_header > .item:is(.manage, .link) .item-element,
 #stream.normal .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle {
-	display: grid;
-	place-items: center;
 	padding: var(--freshtiles-icon-pad);
-	border-radius: var(--freshtiles-radius-sm);
+	display: grid;
 	color: var(--freshtiles-text-faint);
+	border-radius: var(--freshtiles-radius-sm);
+	place-items: center;
 	line-height: 1;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
 }
@@ -1668,22 +1707,22 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /*=== Lesebereich: geöffneter Artikel gleitet von rechts herein */
 #stream.normal > .flux.active > .flux_content {
+	margin: 0;
+	background: var(--freshtiles-surface);
+	display: flex;
+	/* mindestens 48rem: So bleibt die Aktionsleiste auch bei „Klein“ einzeilig */
+	width: min(max(var(--freshtiles-content-w) + 8rem, 48rem), 100vw);
+	border-right: 1px solid var(--freshtiles-border-strong);
+	box-shadow: var(--freshtiles-shadow-drawer);
 	position: fixed;
 	z-index: 120;
 	inset: 0 auto 0 0;
-	display: flex;
 	flex-direction: column;
 	box-sizing: border-box;
-	/* mindestens 48rem: So bleibt die Aktionsleiste auch bei „Klein“ einzeilig */
-	width: min(max(var(--freshtiles-content-w) + 8rem, 48rem), 100vw);
-	margin: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-gutter: stable;
 	scrollbar-width: thin;
-	background: var(--freshtiles-surface);
-	border-right: 1px solid var(--freshtiles-border-strong);
-	box-shadow: var(--freshtiles-shadow-drawer);
 	cursor: auto;
 	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
@@ -1695,7 +1734,6 @@ body:has(#stream.normal > .flux.active)::after {
 	z-index: 110;
 	inset: 0;
 	background: var(--frss-modal-background-color-transparent);
-	-webkit-backdrop-filter: blur(2px);
 	backdrop-filter: blur(2px);
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
@@ -1714,18 +1752,17 @@ html:has(#stream.normal > .flux.active) {
 	/* rechts Platz für Pfeile und Schließen (.freshtiles-reader-bar) */
 	padding: .55rem 1.25rem .55rem calc(2.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap));
 	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
-	-webkit-backdrop-filter: var(--freshtiles-glass);
 	backdrop-filter: var(--freshtiles-glass);
 	border-bottom: 1px solid var(--freshtiles-border);
 }
 
 #stream.normal > .flux.active > .flux_content > footer .bottom {
+	margin: 0;
+	padding: 0;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: .2rem;
-	margin: 0;
-	padding: 0;
 }
 
 #stream.normal > .flux.active > .flux_content > footer .bottom > .item {
@@ -1734,6 +1771,7 @@ html:has(#stream.normal > .flux.active) {
 
 /* Ohne feste Lage säße das Menü mittig auf dem Knopf: align-items gilt auch für
    absolut gesetzte Kinder. Oben wäre es dann abgeschnitten. */
+
 #stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-menu {
 	top: 100%;
 }
@@ -1754,13 +1792,13 @@ html:has(#stream.normal > .flux.active) {
 
 .flux_content .bottom .item-element,
 .flux_content .bottom .dropdown-toggle {
-	display: inline-flex;
-	align-items: center;
-	gap: .4rem;
 	padding: .45rem .6rem;
-	border-radius: var(--freshtiles-radius-sm);
+	display: inline-flex;
 	color: var(--freshtiles-text-muted);
 	font-size: .85rem;
+	border-radius: var(--freshtiles-radius-sm);
+	align-items: center;
+	gap: .4rem;
 	text-decoration: none;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
 }
@@ -1776,15 +1814,16 @@ html:has(#stream.normal > .flux.active) {
 }
 
 /* Lesefortschritt als feine Linie unter der Kopfleiste */
+
 @supports (animation-timeline: scroll()) {
 	#stream.normal > .flux.active > .flux_content > footer::after {
+		background: var(--freshtiles-accent);
+		height: 2px;
 		content: "";
 		position: absolute;
 		left: 0;
 		bottom: -1px;
 		right: 0;
-		height: 2px;
-		background: var(--freshtiles-accent);
 		transform-origin: 100% 50%;
 		animation: freshtiles-progress linear both;
 		animation-timeline: scroll(nearest block);
@@ -1792,11 +1831,11 @@ html:has(#stream.normal > .flux.active) {
 }
 
 #stream.normal > .flux.active > .flux_content > .content {
-	box-sizing: border-box;
-	width: 100%;
-	max-width: var(--freshtiles-content-w);
 	margin: 0 auto;
 	padding: 2.25rem 2.5rem 5rem;
+	max-width: var(--freshtiles-content-w);
+	width: 100%;
+	box-sizing: border-box;
 }
 
 /* Schließen-Knopf (von freshtiles.js angelegt), nur bei offenem Artikel */
@@ -1816,25 +1855,24 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 .freshtiles-reader-bar > button {
-	display: grid;
-	place-items: center;
-	width: var(--freshtiles-reader-btn);
-	height: var(--freshtiles-reader-btn);
 	padding: 0;
 	background: var(--freshtiles-surface-2);
+	display: grid;
+	width: var(--freshtiles-reader-btn);
+	height: var(--freshtiles-reader-btn);
+	color: var(--freshtiles-text-muted);
 	border: 1px solid var(--freshtiles-border-strong);
 	border-radius: 50%;
-	color: var(--freshtiles-text-muted);
+	place-items: center;
 	cursor: pointer;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), opacity var(--freshtiles-fast);
 }
 
 .freshtiles-reader-bar > button::before {
-	content: "";
+	background: currentColor;
 	width: 1.1rem;
 	height: 1.1rem;
-	background: currentColor;
-	-webkit-mask: var(--freshtiles-bar-icon) center / contain no-repeat;
+	content: "";
 	mask: var(--freshtiles-bar-icon) center / contain no-repeat;
 }
 
@@ -1868,6 +1906,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 /* Inhaltsbreite (Einstellungen → Anzeige); FreshRSS setzt die Klasse in der
  * Kachelansicht am Inhalt, in der Leseansicht am Artikel selbst */
+
 .flux_content:is(.content_thin, :has(> .content_thin)) {
 	--freshtiles-content-w: 38rem;
 }
@@ -1922,10 +1961,10 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 .flux_content .content .subtitle > div {
+	margin: 0;
 	display: inline-flex;
 	align-items: center;
 	gap: .4rem;
-	margin: 0;
 }
 
 .flux_content .content .subtitle .website a {
@@ -1987,9 +2026,9 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 .content hr {
-	height: 1px;
 	margin: 2rem 0;
 	background: var(--freshtiles-border-strong);
+	height: 1px;
 	border: 0;
 }
 
@@ -2004,9 +2043,9 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 .content code {
 	padding: .1rem .35rem;
 	background: var(--freshtiles-surface-2);
-	border-radius: 4px;
 	font-family: var(--freshtiles-mono);
 	font-size: .9em;
+	border-radius: 4px;
 }
 
 .content pre code {
@@ -2015,11 +2054,11 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 .content blockquote {
-	display: block;
 	margin: 1.5rem 0;
 	padding: .25rem 1.25rem;
-	border-right: 3px solid var(--freshtiles-accent);
+	display: block;
 	color: var(--freshtiles-text-muted);
+	border-right: 3px solid var(--freshtiles-accent);
 }
 
 .content blockquote p {
@@ -2028,28 +2067,28 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 /* Tags am Artikelende als Chips */
 .flux_content .content > footer {
-	margin-top: 2.5rem;
-	padding-top: 1.25rem;
-	border-top: 1px solid var(--freshtiles-border);
 	color: var(--freshtiles-text-faint);
 	font-size: .85rem;
+	border-top: 1px solid var(--freshtiles-border);
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
 }
 
 .flux_content .content > footer .list-tags {
+	margin: 0;
+	padding: 0;
 	display: inline-flex;
 	flex-wrap: wrap;
 	gap: .35rem;
-	margin: 0;
-	padding: 0;
 	list-style: none;
 }
 
 .flux_content .content > footer .list-tags .item a {
-	display: inline-block;
 	padding: .15rem .6rem;
 	background: var(--freshtiles-surface-2);
-	border-radius: var(--freshtiles-radius-pill);
+	display: inline-block;
 	color: var(--freshtiles-text-muted);
+	border-radius: var(--freshtiles-radius-pill);
 	text-decoration: none;
 }
 
@@ -2072,12 +2111,12 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 #bigMarkAsRead.big {
-	display: block;
 	margin: 1.5rem auto 0;
 	padding: 1.75rem 1rem;
+	display: block;
+	color: var(--freshtiles-text-muted);
 	border: 1px dashed var(--freshtiles-border-strong);
 	border-radius: var(--freshtiles-radius);
-	color: var(--freshtiles-text-muted);
 	text-align: center;
 	text-decoration: none;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), border-color var(--freshtiles-fast);
@@ -2095,25 +2134,24 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 /* Nichts mehr zu lesen */
 #stream.alert-warn {
-	display: block;
-	max-width: 30rem;
 	margin: 5rem auto;
 	padding: 2rem;
 	background: none;
-	border: 0;
+	display: block;
+	max-width: 30rem;
 	color: var(--freshtiles-text-muted);
 	font-size: 1.05rem;
+	border: 0;
 	text-align: center;
 }
 
 #stream.alert-warn::before {
-	content: "";
+	margin: 0 auto 1rem;
+	background: var(--freshtiles-accent);
 	display: block;
 	width: 3.25rem;
 	height: 3.25rem;
-	margin: 0 auto 1rem;
-	background: var(--freshtiles-accent);
-	-webkit-mask: var(--freshtiles-icon-done) center / contain no-repeat;
+	content: "";
 	mask: var(--freshtiles-icon-done) center / contain no-repeat;
 }
 
@@ -2129,25 +2167,25 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 #stream.reader .flux {
-	max-width: none;
 	margin: 0 0 2rem;
 	padding: 0;
 	background: none;
-	border: 0;
+	max-width: none;
 	color: var(--freshtiles-text);
+	border: 0;
 }
 
 #stream.reader .flux .flux_content {
-	max-width: calc(var(--freshtiles-content-w) + 2rem);
 	margin: 0 auto;
-	overflow: hidden;
+	max-width: calc(var(--freshtiles-content-w) + 2rem);
 	border: 1px solid var(--freshtiles-border);
 	border-radius: var(--freshtiles-radius);
+	overflow: hidden;
 }
 
 #stream.reader .flux .flux_content .content {
-	max-width: none;
 	padding: 2.25rem 2.5rem 2rem;
+	max-width: none;
 }
 
 #stream.reader .flux .flux_content > footer {
@@ -2166,11 +2204,11 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 .box.category .title:not([data-unread="0"])::after {
 	padding: 0 .5rem;
 	background: var(--freshtiles-accent);
+	color: var(--freshtiles-on-accent);
+	font-size: .75rem;
 	border: 0;
 	border-radius: var(--freshtiles-radius-pill);
 	box-shadow: none;
-	color: var(--freshtiles-on-accent);
-	font-size: .75rem;
 	font-weight: 500;
 	line-height: 1.6;
 	text-shadow: none;
@@ -2201,35 +2239,33 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 /*=== Hinweise unten als Toast */
 .notification {
+	padding: .75rem 1.1rem .75rem 3.25rem;
+	background: var(--freshtiles-surface-pop);
+	max-width: min(34rem, calc(100vw - 2rem));
+	width: max-content;
+	color: var(--freshtiles-text);
+	font-size: .9rem;
+	border: 1px solid var(--freshtiles-border-strong);
+	border-radius: var(--freshtiles-radius-md);
+	box-shadow: var(--freshtiles-shadow-pop);
 	position: fixed;
 	top: auto;
 	left: auto;
 	bottom: 1.5rem;
 	right: 50%;
 	box-sizing: border-box;
-	width: max-content;
-	max-width: min(34rem, calc(100vw - 2rem));
-	padding: .75rem 1.1rem .75rem 3.25rem;
-	background: var(--freshtiles-surface-pop);
-	border: 1px solid var(--freshtiles-border-strong);
-	border-radius: var(--freshtiles-radius-md);
-	box-shadow: var(--freshtiles-shadow-pop);
-	color: var(--freshtiles-text);
-	font-size: .9rem;
 	font-weight: 500;
 	line-height: 1.5;
 	text-align: right;
 	translate: 50% 0;
-	transition:
-		opacity var(--freshtiles-slow) var(--freshtiles-ease),
+	transition: opacity var(--freshtiles-slow) var(--freshtiles-ease),
 		translate var(--freshtiles-slow) var(--freshtiles-ease),
 		visibility 0s;
 }
 
 .notification.closed {
 	translate: 50% .75rem;
-	transition:
-		opacity var(--freshtiles-fast),
+	transition: opacity var(--freshtiles-fast),
 		translate var(--freshtiles-fast),
 		visibility 0s var(--freshtiles-fast);
 }
@@ -2268,8 +2304,8 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 .prompt form {
-	width: min(20rem, 90vw);
 	margin: 1rem auto 2.5rem;
+	width: min(20rem, 90vw);
 }
 
 .prompt input {
@@ -2291,6 +2327,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 /*=== Große Bildschirme: höchstens vier Spalten, mehr Luft, weniger Text */
+
 @media (min-width: 1600px) {
 	:root {
 		--freshtiles-gap: 2rem;
@@ -2323,11 +2360,11 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 
 	/* Aufmacher: Bild links, Text rechts. So bleibt das Bild eine Spalte breit
 	 * und scharf, und die Kachel nimmt nicht den halben Bildschirm ein */
+
 	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header {
 		grid-template-columns: 50% auto auto auto auto minmax(0, 1fr) auto;
 		grid-template-rows: auto auto 1fr auto;
-		grid-template-areas:
-			"thumb site  site  site  site  site  date"
+		grid-template-areas: "thumb site  site  site  site  site  date"
 			"thumb title title title title title title"
 			"thumb sum   sum   sum   sum   sum   sum"
 			"thumb read  star  lab   share .     link";
@@ -2363,6 +2400,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 /* Aktionen erst beim Überfahren oder per Tastatur; gesetzte Favoriten bleiben */
+
 @media (min-width: 1600px) and (hover: hover) {
 	#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
 		opacity: 0;
@@ -2370,6 +2408,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 /*=== Mobil */
+
 @media (max-width: 840px) {
 	/* Angeheftet nähme die mehrzeilige Leiste zu viel Platz weg */
 	.nav_menu,
@@ -2409,13 +2448,13 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 
 	.nav_menu .nav_menu_read_all .dropdown:last-child > .dropdown-toggle {
-		display: grid;
-		place-items: center;
-		box-sizing: border-box;
-		width: 2.35rem;
 		padding: 0;
+		display: grid;
+		width: 2.35rem;
 		border-right: 0;
 		border-radius: 50%;
+		place-items: center;
+		box-sizing: border-box;
 	}
 
 	#stream.normal {
@@ -2461,16 +2500,16 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	}
 
 	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) :is(.item-element:not(.dropdown), .dropdown-toggle) {
+		padding: 0;
 		display: grid;
+		height: var(--freshtiles-reader-btn);
 		place-items: center;
 		box-sizing: border-box;
-		height: var(--freshtiles-reader-btn);
-		padding: 0;
 	}
 
 	#stream.normal > .flux.active > .flux_content > footer .bottom .item-element.dropdown {
-		display: block;
 		padding: 0;
+		display: block;
 	}
 
 	#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-label {
@@ -2487,9 +2526,11 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 /*=== Handy */
+
 @media (max-width: 699px) {
 	/* Werkzeugleiste in zwei Reihen: oben Titel, Sortierung, Aktualisieren und ✓,
 	 * darunter Filter und Ansichten über die volle Breite */
+
 	.nav_menu:not(.nav_mobile)::before {
 		content: "";
 		order: 7;
@@ -2537,6 +2578,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 }
 
 /*=== Bewegung */
+
 @keyframes freshtiles-hold {
 	from {
 		visibility: hidden;

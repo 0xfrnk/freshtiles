@@ -11,6 +11,8 @@
  * - Lesebereich schließen per Esc, Schließen-Knopf oder Klick daneben
  * - Filter, Feeds und Kategorien wechseln ohne Neuladen
  */
+/* globals context, enforce_referrer_allowlist, init_load_more, load_more, load_more_posts:writable, mark_read_queue, pending_entries,
+	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button, url_load_more:writable */
 (function () {
 	'use strict';
 
@@ -370,8 +372,8 @@
 
 	/** @returns {HTMLElement|null} Titel-Element des aktiven Eintrags in der Seitenleiste */
 	function activeNavTitle() {
-		return document.querySelector('#aside_feed .item.feed.active .item-title')
-			|| document.querySelector('#aside_feed .tree-folder.active > .tree-folder-title .title');
+		return document.querySelector('#aside_feed .item.feed.active .item-title') ||
+			document.querySelector('#aside_feed .tree-folder.active > .tree-folder-title .title');
 	}
 
 	/**
@@ -427,7 +429,7 @@
 		}
 	}
 
-	/*=== Wechsel ohne Neuladen
+	/* === Wechsel ohne Neuladen
 	 * Filter, Feeds und Kategorien laden die neue Ansicht im Hintergrund; getauscht
 	 * werden nur Raster, Werkzeugleiste, Markierungen der Seitenleiste, Suchfelder
 	 * und Titel. Bei allem Unerwarteten lädt die Seite normal neu. Abschalten:
@@ -464,8 +466,8 @@
 	function isStreamUrl(url) {
 		const c = url.searchParams.get('c');
 		const a = url.searchParams.get('a');
-		return url.origin === location.origin && url.pathname === location.pathname
-			&& (!c || c === 'index') && (!a || a === 'normal');
+		return url.origin === location.origin && url.pathname === location.pathname &&
+			(!c || c === 'index') && (!a || a === 'normal');
 	}
 
 	/**
@@ -525,8 +527,8 @@
 	 * @returns {boolean}
 	 */
 	function isClientState(el, name) {
-		return (el.matches('ul.tree-folder-items') && (name === 'class' || name === 'style'))
-			|| ((name === 'src' || name === 'alt') && el.closest('.dropdown-toggle') !== null);
+		return (el.matches('ul.tree-folder-items') && (name === 'class' || name === 'style')) ||
+			((name === 'src' || name === 'alt') && el.closest('.dropdown-toggle') !== null);
 	}
 
 	/**
@@ -563,8 +565,8 @@
 	 */
 	function changedCategories(pairs) {
 		return pairs
-			.filter(([el, next]) => el.matches('li.tree-folder.category')
-				&& el.classList.contains('active') !== next.classList.contains('active'))
+			.filter(([el, next]) => el.matches('li.tree-folder.category') &&
+				el.classList.contains('active') !== next.classList.contains('active'))
 			.map(([el, next]) => [el, next.querySelector(':scope > ul.tree-folder-items')?.classList.contains('active') === true]);
 	}
 
@@ -610,8 +612,8 @@
 		const nextStream = doc.querySelector('#stream.normal');
 		const nextAside = doc.getElementById('aside_feed');
 		const nextNav = doc.querySelector('.nav_menu');
-		if (!aside || !nav || !nextStream || !nextAside || !nextNav
-			|| nextStream.classList.contains('alert-warn') || typeof init_load_more !== 'function') {
+		if (!aside || !nav || !nextStream || !nextAside || !nextNav ||
+			nextStream.classList.contains('alert-warn') || typeof init_load_more !== 'function') {
 			throw new Error('structure');
 		}
 		// Gleiche Sitzung, sonst wären Formulare und Markierungen ungültig
@@ -637,8 +639,8 @@
 		syncAside(pairs);
 		foldCategories(folds);
 		// Mobil liegt die Seitenleiste über dem Inhalt: nach der Auswahl schließen
-		if (window.matchMedia(NARROW).matches && aside.classList.contains('visible')
-			&& typeof toggle_aside_click === 'function') {
+		if (window.matchMedia(NARROW).matches && aside.classList.contains('visible') &&
+			typeof toggle_aside_click === 'function') {
 			toggle_aside_click(false);
 		}
 
@@ -720,8 +722,8 @@
 			return;
 		}
 		const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-		if (!link || !link.closest(NAV_SCOPE) || link.target || link.hasAttribute('download')
-			|| link.getAttribute('href').startsWith('#')) {
+		if (!link || !link.closest(NAV_SCOPE) || link.target || link.hasAttribute('download') ||
+			link.getAttribute('href').startsWith('#')) {
 			return;
 		}
 		const url = new URL(link.href, location.href);
