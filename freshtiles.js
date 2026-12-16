@@ -148,7 +148,7 @@
 
 	/** @returns {HTMLElement|null} the article opened in the reading pane */
 	function activeArticle() {
-		return document.querySelector('#stream.normal > .flux.active');
+		return document.querySelector(':is(#stream.normal, #panel) > .flux.active');
 	}
 
 	/** Closes the open article with FreshRSS’ own toggle. */
@@ -496,17 +496,20 @@
 				return;
 			}
 			e.preventDefault();
+			// Otherwise FreshRSS would also close the window of the global view
+			e.stopPropagation();
 			closeArticle();
-		});
+		}, true);
 
-		// The dimmed background is a pseudo-element of body.
+		// The dimmed background is a pseudo-element of body or of the window.
 		document.addEventListener('click', (e) => {
-			if (e.target === document.body && activeArticle()) {
+			if ((e.target === document.body || e.target === stream) && activeArticle()) {
 				closeArticle();
 			}
 		});
 
-		stream = document.querySelector('#stream.normal');
+		// The window of the global view (#panel) is filled by FreshRSS after a click
+		stream = document.querySelector('#stream.normal, #panel');
 		if (!stream || stream.classList.contains('alert-warn')) {
 			return;
 		}
@@ -515,15 +518,26 @@
 		// appears in the reading pane, so the grid stays in place on clicks; otherwise
 		// the tiles scrolled past would count as read, depending on the settings.
 		// Remember before stream.onclick (capture), reset afterwards (bubbling at document).
+		const inWindow = stream.id === 'panel';
+		const scroller = inWindow ? stream : document.scrollingElement;
 		let keepY = null;
 		stream.addEventListener('click', (e) => {
-			keepY = e.target instanceof Element && e.target.closest('.flux_header') ? window.scrollY : null;
+			keepY = e.target instanceof Element && e.target.closest('.flux_header') ? scroller.scrollTop : null;
 		}, true);
 		document.addEventListener('click', () => {
-			if (keepY !== null && window.scrollY !== keepY) {
-				window.scrollTo(0, keepY);
+			if (keepY !== null && scroller.scrollTop !== keepY) {
+				scroller.scrollTop = keepY;
 			}
 			keepY = null;
+		});
+
+		// Where the window grows from, and its heading (both used in freshtiles.css)
+		document.addEventListener('click', (e) => {
+			const link = e.target instanceof Element && e.target.closest('.open-panel');
+			if (link) {
+				stream.style.transformOrigin = e.clientX + 'px ' + e.clientY + 'px';
+				stream.dataset.title = link.textContent.trim();
+			}
 		});
 
 		sizes = new ResizeObserver((entries) => {
@@ -565,7 +579,7 @@
 			}
 		}).observe(stream, { childList: true });
 
-		if (localStorage.getItem('freshtiles-nav') !== 'off' && 'navigation' in window) {
+		if (!inWindow && localStorage.getItem('freshtiles-nav') !== 'off' && 'navigation' in window) {
 			window.navigation.addEventListener('navigate', onNavigate);
 		}
 	}

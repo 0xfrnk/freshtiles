@@ -93,6 +93,10 @@
 	--freshtiles-content-w: 46rem;
 	--freshtiles-thumb-ratio: 16 / 9;
 	--freshtiles-reader-btn: 2.4rem;
+	/* Distance of the window in the global view from the edges of the screen */
+	--freshtiles-window-x: 3rem;
+	--freshtiles-window-y: 1.5rem;
+	--freshtiles-window-pad: 1.5rem;
 	--freshtiles-reader-gap: .35rem;
 
 	--freshtiles-ease: cubic-bezier(.2, .8, .2, 1);
@@ -632,11 +636,10 @@ th {
 	overflow: hidden;
 }
 
-/* Subscription management and global view: categories as a grid that fills the full
- * width. The page for adding a feed is a .drop-section as well, but without boxes */
+/* Subscription management: categories as a grid that fills the full width. The page for
+ * adding a feed is a .drop-section as well, but without boxes */
 
-.drop-section:not(.post),
-#stream.global {
+.drop-section:not(.post) {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(30rem, 100%), 1fr));
 	gap: 1.25rem;
@@ -647,12 +650,17 @@ th {
 	margin-block: 1.25rem;
 }
 
+/* Global view: columns of the same width, but filled from top to bottom, so that short
+ * categories leave no gap */
+
 #stream.global {
 	padding: 1.25rem 1.5rem 4rem;
+	columns: 30rem;
+	column-gap: 1.25rem;
 }
 
 #stream.global > .alert {
-	grid-column: 1 / -1;
+	column-span: all;
 }
 
 .drop-section > .box,
@@ -660,6 +668,12 @@ th {
 	margin: 0;
 	max-width: none;
 	width: auto;
+}
+
+#stream.global > .box {
+	margin-bottom: 1.25rem;
+	display: block;
+	break-inside: avoid;
 }
 
 .drop-section > .box.double-width,
@@ -1107,22 +1121,6 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	color: var(--freshtiles-text);
 }
 
-/* Mobile: close bars of the sidebar, the overlay and the settings panel */
-.aside .toggle_aside,
-#overlay .close,
-.dropdown-menu .toggle_aside,
-#slider .toggle_aside {
-	background: var(--freshtiles-surface-2);
-	border-bottom-color: var(--freshtiles-border);
-}
-
-.aside .toggle_aside:hover,
-#overlay .close:hover,
-.dropdown-menu .toggle_aside:hover,
-#slider .toggle_aside:hover {
-	background: var(--freshtiles-surface-3);
-}
-
 /*=== Toolbar above the articles */
 .nav_menu {
 	padding: .55rem 1.5rem;
@@ -1252,7 +1250,8 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	border: 0;
 }
 
-.freshtiles-heading-title {
+.freshtiles-heading-title,
+#panel::before {
 	margin: 0;
 	overflow: hidden;
 	font-family: var(--freshtiles-font-display);
@@ -1308,9 +1307,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	border-radius: var(--freshtiles-radius-pill) 0 0 var(--freshtiles-radius-pill);
 }
 
-/*=== Tile grid (normal view) */
+/*=== Tile grid (normal view, and the window of the global view: #panel) */
 #stream.normal {
 	padding: 1.25rem 1.5rem 4rem;
+}
+
+:is(#stream.normal, #panel) {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(var(--freshtiles-card-min), 100%), 1fr));
 	gap: var(--freshtiles-gap);
@@ -1318,7 +1320,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /* Staggered grid: freshtiles.js sets grid-row-end: span n on each element */
-#stream.normal.freshtiles-masonry {
+:is(#stream.normal, #panel).freshtiles-masonry {
 	grid-auto-rows: var(--freshtiles-row);
 	row-gap: 0;
 }
@@ -1327,22 +1329,22 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
  * ready; only after a short delay, so that fast switches do not flicker. Not while an
  * article is open: the opacity would put the reading pane below its backdrop */
 
-#stream.normal.freshtiles-loading:not(:has(> .flux.active)) {
+:is(#stream.normal, #panel).freshtiles-loading:not(:has(> .flux.active)) {
 	opacity: .45;
 	pointer-events: none;
 	transition: opacity var(--freshtiles-fast) var(--freshtiles-ease) .1s;
 }
 
-#stream.normal > * {
+:is(#stream.normal, #panel) > * {
 	margin: 0;
 }
 
-#stream.normal > :not(.flux) {
+:is(#stream.normal, #panel) > :not(.flux) {
 	grid-column: 1 / -1;
 }
 
 /* Day separator with a line running out */
-#stream.normal > .transition {
+:is(#stream.normal, #panel) > .transition {
 	padding: 1rem .15rem .15rem;
 	background: none;
 	display: flex;
@@ -1351,7 +1353,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	gap: .75rem;
 }
 
-#stream.normal > .transition::after {
+:is(#stream.normal, #panel) > .transition::after {
 	background: var(--freshtiles-border);
 	height: 1px;
 	content: "";
@@ -1359,13 +1361,13 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	order: 1;
 }
 
-#stream.normal > .transition .name {
+:is(#stream.normal, #panel) > .transition .name {
 	position: static;
 	order: 2;
 	width: auto;
 }
 
-#stream.normal > .transition .transition-value {
+:is(#stream.normal, #panel) > .transition .transition-value {
 	display: flex;
 	align-items: center;
 	gap: .6rem;
@@ -1374,7 +1376,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 /* The arrow to the next day comes first: behind the date it would move with the length
  * of the text, and clicking repeatedly would miss it. The margin offsets the padding. */
 
-#stream.normal > .transition .transition-next {
+:is(#stream.normal, #panel) > .transition .transition-next {
 	margin: -.35rem -.6rem -.35rem 0;
 	padding: .35rem .6rem;
 	border-radius: var(--freshtiles-radius-sm);
@@ -1382,7 +1384,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	transition: background-color var(--freshtiles-fast), opacity var(--freshtiles-fast);
 }
 
-#stream.normal > .transition .transition-next:hover {
+:is(#stream.normal, #panel) > .transition .transition-next:hover {
 	background: var(--freshtiles-surface-2);
 	opacity: 1;
 }
@@ -1436,7 +1438,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /*=== Tiles */
-#stream.normal .flux {
+:is(#stream.normal, #panel) .flux {
 	background: var(--freshtiles-surface);
 	display: flex;
 	border: 1px solid var(--freshtiles-border);
@@ -1457,11 +1459,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
  * No fill-mode: a held animation creates its own layer, and the reading pane
  * would then end up below the dimmed backdrop */
 
-#stream.normal .flux.freshtiles-new {
+:is(#stream.normal, #panel) .flux.freshtiles-new {
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
-#stream.normal .flux:not(.active):hover {
+:is(#stream.normal, #panel) .flux:not(.active):hover {
 	border-color: var(--freshtiles-border-strong);
 	box-shadow: var(--freshtiles-shadow-hover);
 	translate: 0 -2px;
@@ -1470,13 +1472,13 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 /* translate and animation would tie the reading pane (position: fixed) to the
  * tile; so reset them at once when the article is open */
 
-#stream.normal .flux.active {
+:is(#stream.normal, #panel) .flux.active {
 	translate: none;
 	transition: none;
 	animation: none;
 }
 
-#stream.normal .flux.current {
+:is(#stream.normal, #panel) .flux.current {
 	border-color: var(--freshtiles-accent-line);
 	box-shadow: 0 0 0 1px var(--freshtiles-accent-line), var(--freshtiles-shadow);
 }
@@ -1485,17 +1487,17 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
  * rounds its own corners. No translate, otherwise .dropdown-close
  * (position: fixed, closes on a click outside) would only fill the tile */
 
-#stream.normal .flux:has(.flux_header .dropdown-target:target) {
+:is(#stream.normal, #panel) .flux:has(.flux_header .dropdown-target:target) {
 	z-index: 30;
 	overflow: visible;
 	translate: none;
 }
 
-#stream.normal .flux:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
+:is(#stream.normal, #panel) .flux:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
 	border-radius: var(--freshtiles-radius) var(--freshtiles-radius) 0 0;
 }
 
-#stream.normal .flux .flux_header {
+:is(#stream.normal, #panel) .flux .flux_header {
 	padding: 0 var(--freshtiles-card-pad) .5rem;
 	background: none;
 	display: grid;
@@ -1514,7 +1516,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	cursor: pointer;
 }
 
-#stream.normal .flux .flux_header > .item {
+:is(#stream.normal, #panel) .flux .flux_header > .item {
 	padding: 0;
 	width: auto;
 	min-width: 0;
@@ -1522,11 +1524,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	white-space: normal;
 }
 
-#stream.normal .flux .flux_header > .item.titleAuthorSummaryDate {
+:is(#stream.normal, #panel) .flux .flux_header > .item.titleAuthorSummaryDate {
 	display: contents;
 }
 
-#stream.normal .flux .flux_header > .item.thumbnail {
+:is(#stream.normal, #panel) .flux .flux_header > .item.thumbnail {
 	margin: 0 calc(-1 * var(--freshtiles-card-pad)) .1rem;
 	background: var(--freshtiles-surface-2);
 	height: auto;
@@ -1543,11 +1545,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	--freshtiles-thumb-ratio: 3 / 4;
 }
 
-#stream.normal .flux .flux_header > .item.thumbnail:not(:has(img)) {
+:is(#stream.normal, #panel) .flux .flux_header > .item.thumbnail:not(:has(img)) {
 	display: none;
 }
 
-#stream.normal .flux .flux_header > .item.thumbnail img {
+:is(#stream.normal, #panel) .flux .flux_header > .item.thumbnail img {
 	padding: 0;
 	background: none;
 	display: block;
@@ -1557,20 +1559,20 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	transition: scale .6s var(--freshtiles-ease), filter var(--freshtiles-slow);
 }
 
-#stream.normal .flux:not(.active):hover .flux_header > .item.thumbnail img {
+:is(#stream.normal, #panel) .flux:not(.active):hover .flux_header > .item.thumbnail img {
 	scale: 1.03;
 }
 
-#stream.normal .flux:not(.not_read) .flux_header > .item.thumbnail img {
+:is(#stream.normal, #panel) .flux:not(.not_read) .flux_header > .item.thumbnail img {
 	filter: var(--freshtiles-read-image-filter);
 }
 
-#stream.normal .flux .flux_header > .item.website {
+:is(#stream.normal, #panel) .flux .flux_header > .item.website {
 	grid-area: site;
 	padding-top: .95rem;
 }
 
-#stream.normal .flux .flux_header > .item.website .item-element {
+:is(#stream.normal, #panel) .flux .flux_header > .item.website .item-element {
 	padding: 0;
 	display: flex;
 	color: var(--freshtiles-text-muted);
@@ -1582,7 +1584,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-decoration: none;
 }
 
-#stream.normal .flux .flux_header > .item.website .favicon {
+:is(#stream.normal, #panel) .flux .flux_header > .item.website .favicon {
 	padding: 0;
 	width: 16px;
 	height: 16px;
@@ -1591,14 +1593,14 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /* frss.css hides the feed name on mobile; in the tile it stays */
-#stream.normal .flux .flux_header > .item.website .websiteName {
+:is(#stream.normal, #panel) .flux .flux_header > .item.website .websiteName {
 	display: inline;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-#stream.normal .flux .flux_header .item-element.date {
+:is(#stream.normal, #panel) .flux .flux_header .item-element.date {
 	padding: .95rem .6rem 0 0;
 	display: block;
 	color: var(--freshtiles-text-faint);
@@ -1609,7 +1611,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	white-space: nowrap;
 }
 
-#stream.normal .flux .flux_header .item-element.title {
+:is(#stream.normal, #panel) .flux .flux_header .item-element.title {
 	padding: .45rem 0 0;
 	background: none;
 	display: -webkit-box;
@@ -1633,18 +1635,18 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
  * just as legible; in addition the image is desaturated and darkened
  * (rule at the thumbnail) */
 
-#stream.normal .flux:not(.not_read) .flux_header .item-element.title {
+:is(#stream.normal, #panel) .flux:not(.not_read) .flux_header .item-element.title {
 	color: var(--freshtiles-text-muted);
 	font-weight: 520;
 }
 
-#stream.normal .flux .flux_header .item-element.title .author {
+:is(#stream.normal, #panel) .flux .flux_header .item-element.title .author {
 	padding-right: .35rem;
 	color: var(--freshtiles-text-faint);
 	font-weight: 400;
 }
 
-#stream.normal .flux .flux_header .summary {
+:is(#stream.normal, #panel) .flux .flux_header .summary {
 	margin: .4rem 0 0;
 	display: -webkit-box;
 	color: var(--freshtiles-text-muted);
@@ -1658,48 +1660,48 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	white-space: normal;
 }
 
-#stream.normal .flux .flux_header:has(.item.thumbnail img) .summary {
+:is(#stream.normal, #panel) .flux .flux_header:has(.item.thumbnail img) .summary {
 	-webkit-line-clamp: 3;
 }
 
 /* Actions: subdued, fully visible on hover */
-#stream.normal .flux .flux_header > .item.manage:has(.read) {
+:is(#stream.normal, #panel) .flux .flux_header > .item.manage:has(.read) {
 	grid-area: read;
 	margin-right: calc(-1 * var(--freshtiles-icon-pad));
 }
 
-#stream.normal .flux .flux_header > .item.manage:has(.bookmark) {
+:is(#stream.normal, #panel) .flux .flux_header > .item.manage:has(.bookmark) {
 	grid-area: star;
 }
 
-#stream.normal .flux .flux_header > .item.labels {
+:is(#stream.normal, #panel) .flux .flux_header > .item.labels {
 	grid-area: lab;
 }
 
-#stream.normal .flux .flux_header > .item.share {
+:is(#stream.normal, #panel) .flux .flux_header > .item.share {
 	grid-area: share;
 }
 
-#stream.normal .flux .flux_header > .item.link {
+:is(#stream.normal, #panel) .flux .flux_header > .item.link {
 	grid-area: link;
 	justify-self: end;
 	margin-left: calc(-1 * var(--freshtiles-icon-pad));
 }
 
-#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
+:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
 	margin-top: .55rem;
 	opacity: .5;
 	transition: opacity var(--freshtiles-fast);
 }
 
-#stream.normal .flux:is(:hover, :focus-within, .current, :has(.dropdown-target:target)) .flux_header > .item:is(.manage, .labels, .share, .link),
-#stream.normal .flux.not_read .flux_header > .item.manage:has(.read),
-#stream.normal .flux.favorite .flux_header > .item.manage:has(.bookmark) {
+:is(#stream.normal, #panel) .flux:is(:hover, :focus-within, .current, :has(.dropdown-target:target)) .flux_header > .item:is(.manage, .labels, .share, .link),
+:is(#stream.normal, #panel) .flux.not_read .flux_header > .item.manage:has(.read),
+:is(#stream.normal, #panel) .flux.favorite .flux_header > .item.manage:has(.bookmark) {
 	opacity: 1;
 }
 
-#stream.normal .flux .flux_header > .item:is(.manage, .link) .item-element,
-#stream.normal .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle {
+:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .link) .item-element,
+:is(#stream.normal, #panel) .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle {
 	padding: var(--freshtiles-icon-pad);
 	display: grid;
 	color: var(--freshtiles-text-faint);
@@ -1709,30 +1711,30 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
 }
 
-#stream.normal .flux .flux_header > .item:is(.manage, .link) .item-element:hover,
-#stream.normal .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle:hover {
+:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .link) .item-element:hover,
+:is(#stream.normal, #panel) .flux .flux_header > .item:is(.labels, .share) .dropdown-toggle:hover {
 	background: var(--freshtiles-surface-3);
 	color: var(--freshtiles-text);
 }
 
-#stream.normal .flux.not_read .flux_header .item.manage .read {
+:is(#stream.normal, #panel) .flux.not_read .flux_header .item.manage .read {
 	color: var(--freshtiles-accent-text);
 }
 
-#stream.normal .flux.favorite .flux_header .item.manage .bookmark {
+:is(#stream.normal, #panel) .flux.favorite .flux_header .item.manage .bookmark {
 	color: var(--freshtiles-star);
 }
 
 /* Feature tile: wide tile with a large title, only with three or more columns */
-#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature {
+:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature {
 	grid-column: span 2;
 }
 
-#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
+:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
 	aspect-ratio: 2 / 1;
 }
 
-#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
+:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
 	/* room for descenders, which overflow: hidden would cut off at this line height */
 	padding: .55rem 0 .1em;
 	font-size: 1.5rem;
@@ -1742,12 +1744,12 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	text-wrap: balance;
 }
 
-#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .summary {
+:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .summary {
 	font-size: .95rem;
 }
 
 /*=== Reading pane: an opened article slides in from the right */
-#stream.normal > .flux.active > .flux_content {
+:is(#stream.normal, #panel) > .flux.active > .flux_content {
 	margin: 0;
 	background: var(--freshtiles-surface);
 	display: flex;
@@ -1769,8 +1771,11 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
-/* Dimmed background; a click on it closes the pane (freshtiles.js) */
-body:has(#stream.normal > .flux.active)::after {
+/* Dimmed background; a click on it closes the pane (freshtiles.js). The window of the
+ * global view lies above body::after, so it has its own */
+
+body:has(#stream.normal > .flux.active)::after,
+#panel:has(> .flux.active)::after {
 	content: "";
 	position: fixed;
 	z-index: 110;
@@ -1781,12 +1786,12 @@ body:has(#stream.normal > .flux.active)::after {
 }
 
 /* Nothing behind the reading pane scrolls */
-html:has(#stream.normal > .flux.active) {
+html:has(:is(#stream.normal, #panel) > .flux.active) {
 	overflow: hidden;
 }
 
 /* Action bar of the article as a sticky header */
-#stream.normal > .flux.active > .flux_content > footer {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer {
 	order: -1;
 	position: sticky;
 	top: 0;
@@ -1799,12 +1804,12 @@ html:has(#stream.normal > .flux.active) {
 }
 
 /* Open menu: as in the toolbar */
-#stream.normal > .flux.active > .flux_content > footer:has(.dropdown-target:target) {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer:has(.dropdown-target:target) {
 	background: var(--freshtiles-surface);
 	backdrop-filter: none;
 }
 
-#stream.normal > .flux.active > .flux_content > footer .bottom {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom {
 	margin: 0;
 	padding: 0;
 	display: flex;
@@ -1815,24 +1820,24 @@ html:has(#stream.normal > .flux.active) {
 	min-height: var(--freshtiles-reader-btn);
 }
 
-#stream.normal > .flux.active > .flux_content > footer .bottom > .item {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom > .item {
 	padding: 0;
 }
 
 /* Without a fixed position the menu would be centred on the button: align-items also
  * applies to absolutely positioned children. Its top would then be cut off. */
 
-#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-menu {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom .dropdown-menu {
 	top: 100%;
 }
 
 /* Date and link sit on the right, whether or not both are enabled */
-#stream.normal > .flux.active > .flux_content > footer .bottom .item.date,
-#stream.normal > .flux.active > .flux_content > footer .bottom .item.link {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom .item.date,
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom .item.link {
 	margin-right: auto;
 }
 
-#stream.normal > .flux.active > .flux_content > footer .bottom .item.date + .item.link {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom .item.date + .item.link {
 	margin-right: 0;
 }
 
@@ -1872,7 +1877,7 @@ html:has(#stream.normal > .flux.active) {
 /* Reading progress as a thin line below the action bar */
 
 @supports (animation-timeline: scroll()) {
-	#stream.normal > .flux.active > .flux_content > footer::after {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer::after {
 		background: var(--freshtiles-accent);
 		height: 2px;
 		content: "";
@@ -1886,7 +1891,7 @@ html:has(#stream.normal > .flux.active) {
 	}
 }
 
-#stream.normal > .flux.active > .flux_content > .content {
+:is(#stream.normal, #panel) > .flux.active > .flux_content > .content {
 	margin: 0 auto;
 	padding: 2.25rem 2.5rem 5rem;
 	max-width: var(--freshtiles-content-w);
@@ -1903,7 +1908,7 @@ html:has(#stream.normal > .flux.active) {
 	display: none;
 }
 
-body:has(#stream.normal > .flux.active) :is(#nav_entries, .freshtiles-close) {
+body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries, .freshtiles-close) {
 	position: fixed;
 	z-index: 130;
 	top: .55rem;
@@ -1911,7 +1916,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries, .freshtiles-close) {
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
 
-body:has(#stream.normal > .flux.active) #nav_entries {
+body:has(:is(#stream.normal, #panel) > .flux.active) #nav_entries {
 	padding: 0;
 	background: none;
 	display: flex;
@@ -1924,7 +1929,8 @@ body:has(#stream.normal > .flux.active) #nav_entries {
 	backdrop-filter: none;
 }
 
-body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close) {
+body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .freshtiles-close),
+#overlay .close::before {
 	padding: 0;
 	background: var(--freshtiles-surface-2);
 	display: grid;
@@ -1939,11 +1945,11 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
 }
 
-body:has(#stream.normal > .flux.active) #nav_entries :is(.up, .icon) {
+body:has(:is(#stream.normal, #panel) > .flux.active) #nav_entries :is(.up, .icon) {
 	display: none;
 }
 
-body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close)::before {
+body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .freshtiles-close)::before {
 	background: currentColor;
 	width: 1.1rem;
 	height: 1.1rem;
@@ -1959,7 +1965,8 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	--freshtiles-bar-icon: var(--freshtiles-icon-down);
 }
 
-body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close):hover {
+body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .freshtiles-close):hover,
+#overlay .close:hover::before {
 	background: var(--freshtiles-surface-3);
 	color: var(--freshtiles-text);
 }
@@ -2170,7 +2177,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 }
 
 /*=== End of the list: “Load more” and “Mark all as read” */
-#stream.normal > .stream-footer {
+:is(#stream.normal, #panel) > .stream-footer {
 	padding: 1.5rem 0 0;
 	background: none;
 	border: 0;
@@ -2291,12 +2298,125 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	text-shadow: none;
 }
 
+/*=== Global view: articles in a window, above the sticky toolbar and below the
+ * settings panel of FreshRSS (99 and up) */
+
+#overlay {
+	z-index: 90;
+	backdrop-filter: blur(2px);
+	transition: visibility var(--freshtiles-slow), opacity var(--freshtiles-fast);
+}
+
+/* FreshRSS' own link covers the whole area behind the window. Its icon becomes the round
+ * button of the reading pane, at the top right of the window. Not position: fixed, which
+ * would keep the button below the window */
+
+#overlay .close {
+	padding: 0;
+	background: none;
+	border: 0;
+	position: absolute;
+}
+
+#overlay .close::before,
+#overlay .close > .icon {
+	position: absolute;
+	z-index: 1;
+	top: calc(var(--freshtiles-window-y) + (var(--freshtiles-bar-h) - var(--freshtiles-reader-btn)) / 2);
+	left: calc(var(--freshtiles-window-x) + var(--freshtiles-window-pad));
+	width: var(--freshtiles-reader-btn);
+	height: var(--freshtiles-reader-btn);
+	box-sizing: border-box;
+}
+
+#overlay .close::before {
+	content: "";
+}
+
+#overlay .close > .icon {
+	padding: calc((var(--freshtiles-reader-btn) - 1.1rem) / 2);
+	color: var(--freshtiles-text-muted);
+}
+
+#overlay .close:hover > .icon {
+	color: var(--freshtiles-text);
+}
+
+/* An open article covers the button, too; the reading pane has its own */
+#panel:has(> .flux.active) {
+	z-index: 2;
+}
+
+/* Grows out of the clicked category or feed (freshtiles.js sets transform-origin). The
+ * first row holds the header, which has no span of its own in the staggered grid */
+
 #global #panel {
-	overflow: hidden;
-	background: var(--freshtiles-bg);
+	padding: 0 var(--freshtiles-window-pad) 4rem;
+	display: grid;
+	grid-template-rows: calc(var(--freshtiles-bar-h) + var(--freshtiles-window-pad));
+	height: auto;
 	border: 1px solid var(--freshtiles-border-strong);
 	border-radius: var(--freshtiles-radius);
 	box-shadow: var(--freshtiles-shadow-pop);
+	box-sizing: border-box;
+	position: fixed;
+	inset: var(--freshtiles-window-y) var(--freshtiles-window-x);
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+	opacity: 0;
+	scale: .8;
+	transition: visibility var(--freshtiles-slow),
+		opacity var(--freshtiles-fast),
+		scale var(--freshtiles-slow) var(--freshtiles-ease);
+}
+
+/* none instead of 1: a scaled window would hold the reading pane (position: fixed) */
+#global #panel.visible {
+	bottom: var(--freshtiles-window-y);
+	opacity: 1;
+	scale: none;
+}
+
+/* The first tiles rise one after the other; without sibling-index() all at once */
+#panel > .flux.freshtiles-new:nth-child(-n + 16) {
+	animation: freshtiles-rise calc(1.5 * var(--freshtiles-slow)) var(--freshtiles-ease) backwards;
+	animation-delay: calc(sibling-index() * 25ms);
+}
+
+#panel > .flux.active {
+	animation: none;
+}
+
+/* Menus of the tiles (labels, share) start at the left of the tile: to the left of their
+ * button, as elsewhere, the window would cut them off in the first column */
+
+#panel > .flux .flux_header .dropdown {
+	position: static;
+}
+
+#panel > .flux .flux_header .dropdown-menu {
+	right: var(--freshtiles-card-pad);
+	left: auto;
+}
+
+/* Header with the name of the clicked category or feed (freshtiles.js). FreshRSS leaves out
+ * the toolbar in the window, so it looks like one; on the right, room for the button */
+
+#panel::before {
+	margin-inline: calc(-1 * var(--freshtiles-window-pad));
+	padding-inline: var(--freshtiles-window-pad) calc(var(--freshtiles-window-pad) + var(--freshtiles-reader-btn) + .75rem);
+	background: color-mix(in srgb, var(--freshtiles-bg) 80%, transparent);
+	height: var(--freshtiles-bar-h);
+	content: attr(data-title);
+	border-bottom: 1px solid var(--freshtiles-border);
+	position: sticky;
+	z-index: 40;
+	top: 0;
+	grid-column: 1 / -1;
+	box-sizing: border-box;
+	line-height: var(--freshtiles-bar-h);
+	backdrop-filter: var(--freshtiles-glass);
 }
 
 #slider {
@@ -2413,32 +2533,32 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	}
 
 	/* Limit the content width and centre it; the toolbar lines up with the grid */
-	#stream.normal,
-	.nav_menu:has(~ #stream.normal) {
+	:is(#stream.normal, #panel),
+	.nav_menu:has(~ :is(#stream.normal, #panel)) {
 		padding-inline: max(2rem, (100% - var(--freshtiles-page-max)) / 2);
 	}
 
-	#stream.normal {
+	:is(#stream.normal, #panel) {
 		grid-template-columns: repeat(auto-fill, minmax(max(var(--freshtiles-card-min), (100% - 3 * var(--freshtiles-gap)) / 4), 1fr));
 	}
 
-	#stream.normal .flux .flux_header .item-element.title {
+	:is(#stream.normal, #panel) .flux .flux_header .item-element.title {
 		font-size: 1.15rem;
 	}
 
-	#stream.normal .flux .flux_header .summary {
+	:is(#stream.normal, #panel) .flux .flux_header .summary {
 		-webkit-line-clamp: 4;
 		font-size: .92rem;
 	}
 
-	#stream.normal .flux .flux_header:has(.item.thumbnail img) .summary {
+	:is(#stream.normal, #panel) .flux .flux_header:has(.item.thumbnail img) .summary {
 		-webkit-line-clamp: 2;
 	}
 
 	/* Feature tile: image on the left, text on the right. The image stays one column wide
 	 * and sharp, and the tile does not take up half the screen */
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header {
 		grid-template-columns: 50% auto auto auto auto minmax(0, 1fr) auto;
 		grid-template-rows: auto auto 1fr auto;
 		grid-template-areas: "thumb site  site  site  site  site  date"
@@ -2448,30 +2568,30 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		padding: 0 0 0 var(--freshtiles-card-pad);
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail {
 		align-self: stretch;
 		margin: 0 0 0 var(--freshtiles-card-pad);
 		aspect-ratio: 4 / 3;
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail:is(.square, .portrait) {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.thumbnail:is(.square, .portrait) {
 		aspect-ratio: var(--freshtiles-thumb-ratio);
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature:has(.flux_header .dropdown-target:target) .flux_header > .item.thumbnail {
 		border-radius: 0 var(--freshtiles-radius) var(--freshtiles-radius) 0;
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header .item-element.title {
 		font-size: 1.6rem;
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.titleAuthorSummaryDate .summary {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item.titleAuthorSummaryDate .summary {
 		-webkit-line-clamp: 5;
 		font-size: 1rem;
 	}
 
-	#stream.normal:not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item:is(.manage, .labels, .share, .link) {
+	:is(#stream.normal, #panel):not([data-freshtiles-cols="1"], [data-freshtiles-cols="2"]) > .flux.freshtiles-feature .flux_header > .item:is(.manage, .labels, .share, .link) {
 		margin-bottom: .5rem;
 	}
 }
@@ -2479,7 +2599,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 /* Actions only on hover or via keyboard; set favourites stay visible */
 
 @media (min-width: 1600px) and (hover: hover) {
-	#stream.normal .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
+	:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
 		opacity: 0;
 	}
 }
@@ -2494,8 +2614,12 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		gap: 0;
 	}
 
-	.freshtiles-heading-title {
+	.freshtiles-heading-title,
+	#panel::before {
 		font-size: 1.1rem;
+	}
+
+	.freshtiles-heading-title {
 		line-height: 1.25;
 	}
 
@@ -2515,6 +2639,31 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 /*=== Mobile */
 
 @media (max-width: 840px) {
+	:root {
+		--freshtiles-window-x: 0px;
+		--freshtiles-window-y: 0px;
+		--freshtiles-window-pad: .75rem;
+	}
+
+	#global #panel {
+		border: 0;
+		border-radius: 0;
+	}
+
+	/* Close bars of the sidebar and the settings panel */
+	.aside .toggle_aside,
+	.dropdown-menu .toggle_aside,
+	#slider .toggle_aside {
+		background: var(--freshtiles-surface-2);
+		border-bottom-color: var(--freshtiles-border);
+	}
+
+	.aside .toggle_aside:hover,
+	.dropdown-menu .toggle_aside:hover,
+	#slider .toggle_aside:hover {
+		background: var(--freshtiles-surface-3);
+	}
+
 	/* Evens out the smaller gap of the toolbar */
 	.freshtiles-heading {
 		padding-right: .15rem;
@@ -2523,15 +2672,15 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	/* The name is already in the heading; the date keeps the line to itself, otherwise it
 	 * would wrap and move the arrow */
 
-	#stream.normal > .transition .name {
+	:is(#stream.normal, #panel) > .transition .name {
 		display: none;
 	}
 
-	#stream.normal > .transition .transition-value {
+	:is(#stream.normal, #panel) > .transition .transition-value {
 		min-width: 0;
 	}
 
-	#stream.normal > .transition .transition-value > a:not(.transition-next) {
+	:is(#stream.normal, #panel) > .transition .transition-value > a:not(.transition-next) {
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
@@ -2567,10 +2716,14 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		box-sizing: border-box;
 	}
 
-	#stream.normal,
+	:is(#stream.normal, #panel),
 	#stream.global {
 		gap: .75rem;
 		padding: .75rem .75rem 5rem;
+	}
+
+	#stream.global > .box {
+		margin-bottom: .75rem;
 	}
 
 	#new-article {
@@ -2578,7 +2731,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		right: 50%;
 	}
 
-	#stream.normal > .flux.active > .flux_content > .content {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > .content {
 		padding: 1rem 1.25rem 4rem;
 	}
 
@@ -2608,27 +2761,27 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		--freshtiles-reader-gap: .15rem;
 	}
 
-	body:has(#stream.normal > .flux.active) :is(#nav_entries, .freshtiles-close) {
+	body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries, .freshtiles-close) {
 		top: .35rem;
 		left: .6rem;
 	}
 
-	#stream.normal > .flux.active > .flux_content > footer {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer {
 		padding: .35rem .4rem .35rem calc(1.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap));
 	}
 
-	#stream.normal > .flux.active > .flux_content > footer .bottom {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom {
 		flex-wrap: nowrap;
 		gap: 0;
 	}
 
-	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom > .item:not(.date) {
 		flex: 0 1 var(--freshtiles-reader-btn);
 		min-width: 0;
 		margin-right: 0;
 	}
 
-	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) :is(.item-element:not(.dropdown), .dropdown-toggle) {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom > .item:not(.date) :is(.item-element:not(.dropdown), .dropdown-toggle) {
 		padding: 0;
 		display: grid;
 		height: var(--freshtiles-reader-btn);
@@ -2636,7 +2789,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		box-sizing: border-box;
 	}
 
-	#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-label {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom .dropdown-label {
 		display: none;
 	}
 
@@ -2705,7 +2858,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	}
 
 	/* The date is already shown with the article */
-	#stream.normal > .flux.active > .flux_content > footer .bottom > .item.date {
+	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom > .item.date {
 		display: none;
 	}
 }
@@ -2745,6 +2898,13 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 	}
 }
 
+@keyframes freshtiles-rise {
+	from {
+		opacity: 0;
+		translate: 0 1.5rem;
+	}
+}
+
 @keyframes freshtiles-progress {
 	from {
 		transform: scaleX(0);
@@ -2768,7 +2928,7 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 		transition-duration: .01ms !important;
 	}
 
-	#stream.normal .flux:not(.active):hover {
+	:is(#stream.normal, #panel) .flux:not(.active):hover {
 		translate: none;
 	}
 
