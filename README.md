@@ -21,6 +21,8 @@ Dark and light.
 - Tiles are as tall as their content and stay in chronological order, row by row.
   The first article of a day becomes a wide feature tile if its image is large
   enough.
+- If the thumbnail of a feed is too small for its tile, a larger image from the
+  article takes its place.
 - Articles open in a reading pane with a progress line. Close it with Esc, the
   × button or a click next to it; the arrows go to the previous and next article.
 - Filters, feeds, categories, labels and searches switch without reloading the page.

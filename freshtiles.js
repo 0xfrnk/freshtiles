@@ -2,7 +2,8 @@
  * FreshTiles – behaviour for the theme. Everything here is an extra: without the
  * script an even tile grid remains and FreshRSS works as usual.
  *
- * - removes thumbnails that do not load or are just pixels or icons
+ * - replaces thumbnails that are too small for the tile with an image from the article,
+ *   removes those that do not load or are just pixels or icons
  * - staggered grid: each tile spans as many grid rows as it is high
  * - feature tile: the first article image of a day becomes a wide tile
  * - page heading with unread counter in the toolbar
@@ -41,40 +42,45 @@
 	let streamWidth = 0;
 
 	/**
-	 * Calls cb as soon as the image is loaded (at once if it already is).
+	 * Checks a thumbnail as soon as it is loaded or has failed: if the tile enlarges it, a
+	 * sharper image from the article takes its place. Too small, and it is removed; large
+	 * enough, and the first article of a day becomes the feature tile. Only the first
+	 * one: it starts a new grid row, so the wide tile does not leave a gap.
 	 * @param {HTMLImageElement} img
-	 * @param {Function} cb
 	 */
-	function whenLoaded(img, cb) {
-		if (img.complete) {
-			cb();
-		} else {
-			img.addEventListener('load', () => cb(), { once: true });
+	async function checkThumb(img) {
+		if (!img.complete) {
+			return;
 		}
-	}
-
-	/**
-	 * Removes a loaded thumbnail if it is too small.
-	 * @param {HTMLImageElement} img
-	 */
-	function checkThumb(img) {
-		if (img.complete && img.naturalWidth < MIN_THUMB_WIDTH) {
+		// The first image of the article, or a later one that states a sufficient width
+		const other = [...img.closest('.flux').querySelectorAll('.flux_content .text img')].find((el, i) =>
+			el.src !== img.src && (i === 0 || el.getAttribute('width') >= MIN_FEATURE_WIDTH));
+		/** Factor by which the tile enlarges an image. */
+		const zoom = (el) => Math.max(img.clientWidth / el.naturalWidth, img.clientHeight / el.naturalHeight);
+		if (other && zoom(img) > 1) {
+			const larger = new Image();
+			larger.src = other.src;
+			await larger.decode().catch(() => {});
+			if (larger.naturalWidth >= MIN_FEATURE_WIDTH && zoom(larger) < zoom(img)) {
+				img.src = larger.src; // Loads again and returns here
+				return;
+			}
+		}
+		if (img.naturalWidth < MIN_THUMB_WIDTH) {
 			img.remove();
+		} else if (img.naturalWidth >= MIN_FEATURE_WIDTH) {
+			img.closest('.transition + .flux, #panel > .flux:first-child')?.classList.add('freshtiles-feature');
 		}
 	}
 
 	// load and error do not bubble, so listen in the capture phase.
-	document.addEventListener('load', (e) => {
-		if (e.target instanceof HTMLImageElement && e.target.matches(THUMB)) {
-			checkThumb(e.target);
-		}
-	}, true);
-
-	document.addEventListener('error', (e) => {
-		if (e.target instanceof HTMLImageElement && e.target.matches(THUMB)) {
-			e.target.remove();
-		}
-	}, true);
+	for (const type of ['load', 'error']) {
+		document.addEventListener(type, (e) => {
+			if (e.target instanceof HTMLImageElement && e.target.matches(THUMB)) {
+				checkThumb(e.target);
+			}
+		}, true);
+	}
 
 	/**
 	 * Sets the row span of a grid element according to its height.
@@ -103,25 +109,6 @@
 	}
 
 	/**
-	 * Turns the first article of a day into the feature tile if it has a large image.
-	 * Only the first one: it starts a new grid row, so the wide tile does not leave
-	 * a gap.
-	 * @param {Element} transition
-	 */
-	function markFeature(transition) {
-		const card = transition.nextElementSibling;
-		const img = card?.classList.contains('flux') ? card.querySelector(THUMB) : null;
-		if (!img) {
-			return;
-		}
-		whenLoaded(img, () => {
-			if (img.isConnected && img.naturalWidth >= MIN_FEATURE_WIDTH) {
-				card.classList.add('freshtiles-feature');
-			}
-		});
-	}
-
-	/**
 	 * Prepares a new element in the article stream.
 	 * @param {Node} el
 	 */
@@ -130,9 +117,7 @@
 			return;
 		}
 		sizes.observe(el);
-		if (el.classList.contains('transition')) {
-			markFeature(el);
-		}
+		el.querySelectorAll(THUMB).forEach(checkThumb);
 	}
 
 	/**
@@ -459,8 +444,6 @@
 				attributeFilter: ['data-unread', 'class'],
 			});
 		}
-
-		document.querySelectorAll(THUMB).forEach(checkThumb);
 
 		const close = document.createElement('button');
 		close.type = 'button';
