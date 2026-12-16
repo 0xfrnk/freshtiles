@@ -1191,10 +1191,14 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Order: sidebar toggle, heading, filters, view, sorting,
  * refresh, “Mark as read” at the far right */
-/* frss.css positions the toggle absolutely at the edge; here it belongs in the row. */
+/* frss.css positions the toggle absolutely at the edge; here it belongs in the row. The
+ * margin offsets the space inside the button: the icon lines up with the tiles, and the
+ * heading with the date of the day separators. */
+
 .nav_menu #nav_menu_toggle_aside {
 	position: static;
 	order: 0;
+	margin-right: -.55rem;
 	padding: 0;
 	background: none;
 	border: 0;
@@ -1221,7 +1225,6 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	align-items: baseline;
 	gap: .65rem;
 	min-width: 0;
-	padding-right: .25rem;
 }
 
 /* Buttons on the right, even while the heading is still missing */
@@ -1360,6 +1363,28 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 	position: static;
 	order: 2;
 	width: auto;
+}
+
+#stream.normal > .transition .transition-value {
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+
+/* The arrow to the next day comes first: behind the date it would move with the length
+ * of the text, and clicking repeatedly would miss it. The margin offsets the padding. */
+
+#stream.normal > .transition .transition-next {
+	margin: -.35rem -.6rem -.35rem 0;
+	padding: .35rem .6rem;
+	border-radius: var(--freshtiles-radius-sm);
+	order: -1;
+	transition: background-color var(--freshtiles-fast), opacity var(--freshtiles-fast);
+}
+
+#stream.normal > .transition .transition-next:hover {
+	background: var(--freshtiles-surface-2);
+	opacity: 1;
 }
 
 .transition a {
@@ -2490,6 +2515,28 @@ body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-clo
 /*=== Mobile */
 
 @media (max-width: 840px) {
+	/* Evens out the smaller gap of the toolbar */
+	.freshtiles-heading {
+		padding-right: .15rem;
+	}
+
+	/* The name is already in the heading; the date keeps the line to itself, otherwise it
+	 * would wrap and move the arrow */
+
+	#stream.normal > .transition .name {
+		display: none;
+	}
+
+	#stream.normal > .transition .transition-value {
+		min-width: 0;
+	}
+
+	#stream.normal > .transition .transition-value > a:not(.transition-next) {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
 	/* If it were sticky, the multi-line bar would take up too much space */
 	.nav_menu,
 	.nav_menu.sticker {

@@ -262,7 +262,7 @@
 	 * toggle_bigMarkAsRead_button, enforce_referrer_allowlist, toggle_aside_click. */
 
 	/** Areas whose links bring another view into the grid */
-	const NAV_SCOPE = '#nav_menu_actions, #aside_feed, #new-article';
+	const NAV_SCOPE = '#nav_menu_actions, #aside_feed, #new-article, #stream > .transition';
 	/** Stay in the toolbar: FreshRSS binds events directly to them */
 	const NAV_KEEP = '#nav_menu_toggle_aside, #nav_menu_actualize, .freshtiles-heading';
 	/** Feed menus that FreshRSS only inserts from a template on the first click */
