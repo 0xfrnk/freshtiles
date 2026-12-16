@@ -152,7 +152,7 @@ html {
 	scrollbar-gutter: stable;
 }
 
-/* Page content is hidden until freshtiles.js has set up sidebar, heading and grid
+/* Page content is hidden until freshtiles.js has set up heading and grid
  * (.freshtiles-ready); otherwise it jumps while the page is loading. Without the script
  * it still appears after --freshtiles-hold (an animation without fill-mode ends). */
 

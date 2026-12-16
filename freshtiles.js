@@ -231,27 +231,6 @@
 		box.lastChild.textContent = unread > 0 ? unread.toLocaleString(lang) + ' ' + texts.unread : '';
 	}
 
-	/**
-	 * Applies the saved state of the sidebar early. FreshRSS only sets it once
-	 * main.js runs (init_nav_menu); until then the sidebar would be visible, and
-	 * toolbar and grid would jump by its width afterwards. Same rule as there, so
-	 * main.js finds the state already in place.
-	 */
-	function applyAsideState() {
-		const aside = document.querySelector('.aside');
-		const toggle = document.querySelector('#nav_menu_toggle_aside button');
-		const main = document.getElementById('stream');
-		const view = ['normal', 'reader'].find((v) => main?.classList.contains(v));
-		if (!aside || !toggle || !view || window.matchMedia(NARROW).matches) {
-			return;
-		}
-		if (sessionStorage.getItem(`FreshRSS_aside-toggled_${view}`) === '0' && toggle.classList.contains('active')) {
-			toggle.classList.remove('active');
-			aside.classList.remove('visible');
-			aside.classList.add('is-hidden');
-		}
-	}
-
 	/* === Switching without a reload
 	 * Filters, feeds and categories load the new view in the background; only the
 	 * grid, the toolbar, the highlights in the sidebar, the search fields and the
@@ -597,7 +576,6 @@
 	}
 
 	function setup() {
-		applyAsideState();
 		updateHeading();
 		const aside = document.getElementById('aside_feed');
 		if (aside) {
