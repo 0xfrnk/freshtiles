@@ -2,7 +2,6 @@
  * FreshTiles – behaviour for the theme. Everything here is an extra: without the
  * script an even tile grid remains and FreshRSS works as usual.
  *
- * - turns off Dark Reader (the theme has a dark variant of its own)
  * - removes thumbnails that do not load or are just pixels or icons
  * - staggered grid: each tile spans as many grid rows as it is high
  * - feature tile: the first article image of a day becomes a wide tile
@@ -14,14 +13,6 @@
 	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button */
 (function () {
 	'use strict';
-
-	// Dark Reader would recolour the dark variant a second time.
-	// The meta tag is its official switch for pages with a dark mode of their own.
-	if (!document.querySelector('meta[name="darkreader-lock"]')) {
-		const lock = document.createElement('meta');
-		lock.name = 'darkreader-lock';
-		document.head.append(lock);
-	}
 
 	const THUMB = '.flux_header li.thumbnail img';
 	/** Images narrower than this count as a tracking pixel or icon. */
