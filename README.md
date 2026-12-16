@@ -69,6 +69,8 @@ All options under *Configuration → Display* work. A few notes:
 - **Thumbnail:** landscape is 16:9, square 1:1, portrait 3:4. Below a window width
   of 1600 px the feature tile is always 2:1.
 - **Content width** applies to the reading pane and the reader view.
+- **Navigation buttons:** the arrows in the reading pane are the ones FreshRSS shows
+  in the sidebar. If you turn the buttons off, the arrows are gone there as well.
 - **Relative dates:** the theme shows dates the way FreshRSS does. If you prefer
   “5 hours ago”, install the
   [Date Format](https://github.com/aledeg/xExtension-DateFormat) extension and turn

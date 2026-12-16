@@ -1191,7 +1191,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 /* Order: sidebar toggle, heading, filters, view, sorting,
  * refresh, “Mark as read” at the far right */
-/* frss.css positions the toggle absolutely at the edge; here it belongs in the row */
+/* frss.css positions the toggle absolutely at the edge; here it belongs in the row. */
 .nav_menu #nav_menu_toggle_aside {
 	position: static;
 	order: 0;
@@ -1321,9 +1321,10 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 }
 
 /* Switching without a reload (freshtiles.js): the old grid is dimmed until the new one is
- * ready; only after a short delay, so that fast switches do not flicker */
+ * ready; only after a short delay, so that fast switches do not flicker. Not while an
+ * article is open: the opacity would put the reading pane below its backdrop */
 
-#stream.normal.freshtiles-loading {
+#stream.normal.freshtiles-loading:not(:has(> .flux.active)) {
 	opacity: .45;
 	pointer-events: none;
 	transition: opacity var(--freshtiles-fast) var(--freshtiles-ease) .1s;
@@ -1765,7 +1766,7 @@ html:has(#stream.normal > .flux.active) {
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	/* room on the right for arrows and close button (.freshtiles-reader-bar) */
+	/* room on the right for arrows and close button (.freshtiles-close) */
 	padding: .55rem calc(2.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap)) .55rem 1.25rem;
 	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
 	backdrop-filter: var(--freshtiles-glass);
@@ -1868,24 +1869,37 @@ html:has(#stream.normal > .flux.active) {
 	box-sizing: border-box;
 }
 
-/* Arrows to the previous/next article and close button, top right, only while an
- * article is open (created by freshtiles.js) */
+/* Close button (created by freshtiles.js), top right, only while an article is open. The
+ * arrows of FreshRSS (#nav_entries) move there from the sidebar. */
 
-.freshtiles-reader-bar {
+.freshtiles-close {
+	--freshtiles-bar-icon: var(--freshtiles-icon-close);
+
 	display: none;
 }
 
-body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
+body:has(#stream.normal > .flux.active) :is(#nav_entries, .freshtiles-close) {
 	position: fixed;
 	z-index: 130;
 	top: .55rem;
 	right: 1.4rem;
-	display: flex;
-	gap: var(--freshtiles-reader-gap);
 	animation: freshtiles-fade var(--freshtiles-slow) var(--freshtiles-ease) both;
 }
 
-.freshtiles-reader-bar > button {
+body:has(#stream.normal > .flux.active) #nav_entries {
+	padding: 0;
+	background: none;
+	display: flex;
+	width: auto;
+	border: 0;
+	bottom: auto;
+	left: auto;
+	margin-right: calc(var(--freshtiles-reader-btn) + var(--freshtiles-reader-gap));
+	gap: var(--freshtiles-reader-gap);
+	backdrop-filter: none;
+}
+
+body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close) {
 	padding: 0;
 	background: var(--freshtiles-surface-2);
 	display: grid;
@@ -1894,12 +1908,17 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	color: var(--freshtiles-text-muted);
 	border: 1px solid var(--freshtiles-border-strong);
 	border-radius: 50%;
+	flex: none;
 	place-items: center;
 	cursor: pointer;
-	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast), opacity var(--freshtiles-fast);
+	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
 }
 
-.freshtiles-reader-bar > button::before {
+body:has(#stream.normal > .flux.active) #nav_entries :is(.up, .icon) {
+	display: none;
+}
+
+body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close)::before {
 	background: currentColor;
 	width: 1.1rem;
 	height: 1.1rem;
@@ -1907,26 +1926,17 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	mask: var(--freshtiles-bar-icon) center / contain no-repeat;
 }
 
-.freshtiles-prev {
+#nav_entries .previous_entry {
 	--freshtiles-bar-icon: var(--freshtiles-icon-up);
 }
 
-.freshtiles-next {
+#nav_entries .next_entry {
 	--freshtiles-bar-icon: var(--freshtiles-icon-down);
 }
 
-.freshtiles-close {
-	--freshtiles-bar-icon: var(--freshtiles-icon-close);
-}
-
-.freshtiles-reader-bar > button:hover:not(:disabled) {
+body:has(#stream.normal > .flux.active) :is(#nav_entries button, .freshtiles-close):hover {
 	background: var(--freshtiles-surface-3);
 	color: var(--freshtiles-text);
-}
-
-.freshtiles-reader-bar > button:disabled {
-	opacity: .4;
-	cursor: default;
 }
 
 /*=== Article text (reading pane and reader view) */
@@ -2551,7 +2561,7 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		--freshtiles-reader-gap: .15rem;
 	}
 
-	body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
+	body:has(#stream.normal > .flux.active) :is(#nav_entries, .freshtiles-close) {
 		top: .35rem;
 		right: .6rem;
 	}

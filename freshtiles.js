@@ -10,8 +10,8 @@
  * - closes the reading pane with Esc, the close button or a click outside
  * - switches filters, feeds and categories without a reload
  */
-/* globals context, enforce_referrer_allowlist, init_load_more, load_more, load_more_posts, mark_read_queue, pending_entries,
-	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button, url_load_more */
+/* globals context, enforce_referrer_allowlist, init_load_more, load_more, mark_read_queue, pending_entries,
+	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button */
 (function () {
 	'use strict';
 
@@ -32,15 +32,13 @@
 	const ROW = 4;
 	/** Up to this width the sidebar lies on top of the content (as in FreshRSS’ main.js). */
 	const NARROW = '(max-width: 840px)';
-	/** Longest time the “Next article” arrow waits for more articles to load. */
-	const LOAD_TIMEOUT = 10000;
 
 	const lang = document.documentElement.lang || 'en';
 
 	/** Texts that FreshRSS does not provide; languages without an entry get English. */
 	const TEXTS = {
-		de: { unread: 'ungelesen', prev: 'Vorheriger Artikel', next: 'Nächster Artikel', close: 'Schließen (Esc)' },
-		en: { unread: 'unread', prev: 'Previous article', next: 'Next article', close: 'Close (Esc)' },
+		de: { unread: 'ungelesen', close: 'Schließen (Esc)' },
+		en: { unread: 'unread', close: 'Close (Esc)' },
 	};
 	const texts = TEXTS[lang.split('-')[0]] ?? TEXTS.en;
 
@@ -50,11 +48,6 @@
 	let sizes = null;
 	let gap = 0;
 	let streamWidth = 0;
-	/** @type {HTMLButtonElement|null} */
-	let prevButton = null;
-	/** @type {HTMLButtonElement|null} */
-	let nextButton = null;
-	let stepping = false;
 
 	/**
 	 * Calls cb as soon as the image is loaded (at once if it already is).
@@ -176,117 +169,28 @@
 	}
 
 	/**
-	 * Previous or next article in the stream; day separators do not count.
+	 * Fades in the text of an article opened with the arrows, instead of sliding in the
+	 * reading pane again. The pane itself stays opaque; otherwise the grid would shine
+	 * through.
 	 * @param {Element} article
-	 * @param {number} dir -1 back, 1 forward
-	 * @returns {HTMLElement|null}
 	 */
-	function neighbor(article, dir) {
-		let el = article;
-		do {
-			el = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
-		} while (el && !el.classList.contains('flux'));
-		return el;
-	}
-
-	/** @returns {boolean} whether FreshRSS can load another page */
-	function canLoadMore() {
-		return typeof url_load_more === 'string' && url_load_more !== '';
-	}
-
-	/** Disables the arrows at the start and end of the list and while loading more. */
-	function updateStepButtons() {
-		const current = activeArticle();
-		if (!current || !prevButton || !nextButton) {
+	function fadeContent(article) {
+		const content = article.querySelector('.flux_content');
+		if (!content) {
 			return;
 		}
-		prevButton.disabled = stepping || neighbor(current, -1) === null;
-		nextButton.disabled = stepping || (neighbor(current, 1) === null && !canLoadMore());
-	}
-
-	/**
-	 * Loads the next page through FreshRSS and waits for the article after the given one.
-	 * @param {Element} article
-	 * @returns {Promise<HTMLElement|null>} null if nothing arrived
-	 */
-	function loadNext(article) {
-		return new Promise((resolve) => {
-			const finish = (el) => {
-				observer.disconnect();
-				clearTimeout(timer);
-				resolve(el);
-			};
-			const observer = new MutationObserver(() => {
-				const next = neighbor(article, 1);
-				if (next) {
-					finish(next);
-				}
-			});
-			const timer = setTimeout(() => finish(null), LOAD_TIMEOUT);
-			observer.observe(stream, { childList: true });
-			load_more_posts();
-		});
-	}
-
-	/**
-	 * Opens the previous or next article in the reading pane, like a click on its
-	 * tile (so it is marked as read according to the same settings).
-	 * @param {number} dir -1 back, 1 forward
-	 */
-	async function step(dir) {
-		const current = activeArticle();
-		if (!current || stepping) {
+		content.getAnimations().forEach((animation) => animation.cancel());
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
 			return;
 		}
-		let target = neighbor(current, dir);
-		if (!target && dir > 0 && canLoadMore()) {
-			stepping = true;
-			updateStepButtons();
-			try {
-				target = await loadNext(current);
-			} finally {
-				stepping = false;
-			}
+		const css = getComputedStyle(content);
+		const timing = {
+			duration: parseFloat(css.getPropertyValue('--freshtiles-fast')) * 1000,
+			easing: css.getPropertyValue('--freshtiles-ease'),
+		};
+		for (const child of content.children) {
+			child.animate({ opacity: [0, 1] }, timing);
 		}
-		if (!target || activeArticle() !== current) {
-			updateStepButtons();
-			return;
-		}
-		target.querySelector('.flux_header')?.click();
-		// The grid behind the reading pane follows, so that the tile is visible after closing
-		target.scrollIntoView({ block: 'nearest' });
-		// When paging, the reading pane does not slide in again. The pane itself stays
-		// opaque and only its content fades; otherwise the grid would shine through.
-		const content = target.querySelector('.flux_content');
-		if (content) {
-			content.getAnimations().forEach((animation) => animation.cancel());
-			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				const css = getComputedStyle(content);
-				const timing = {
-					duration: parseFloat(css.getPropertyValue('--freshtiles-fast')) * 1000,
-					easing: css.getPropertyValue('--freshtiles-ease'),
-				};
-				for (const child of content.children) {
-					child.animate({ opacity: [0, 1] }, timing);
-				}
-			}
-		}
-	}
-
-	/**
-	 * @param {string} className
-	 * @param {string} title
-	 * @param {Function} onClick
-	 * @returns {HTMLButtonElement}
-	 */
-	function makeButton(className, title, onClick) {
-		const button = document.createElement('button');
-		button.type = 'button';
-		button.className = className;
-		button.title = title;
-		button.setAttribute('aria-label', title);
-		button.addEventListener('click', onClick);
-		return button;
 	}
 
 	/** @returns {HTMLElement|null} title element of the active entry in the sidebar */
@@ -589,6 +493,22 @@
 	}
 
 	/**
+	 * Opens the first article of the new view, so that the reading pane stays open. The
+	 * backdrop and the buttons were already there and do not fade in again.
+	 */
+	function continueReading() {
+		stream.querySelector(':scope > .flux > .flux_header')?.click();
+		const article = activeArticle();
+		if (!article) {
+			return;
+		}
+		fadeContent(article);
+		document.getAnimations()
+			.filter((animation) => animation.animationName === 'freshtiles-fade')
+			.forEach((animation) => animation.finish());
+	}
+
+	/**
 	 * Opens a normal view without a reload; if something goes wrong, with one.
 	 * @param {string} href
 	 * @param {boolean} push new history entry (not for back and forward)
@@ -615,11 +535,16 @@
 			if (loadingMore() || Object.keys(pending_entries).length > 0) {
 				throw new Error('busy');
 			}
+			// At the end of a list, the arrows of FreshRSS go on to another feed
+			const reading = push && activeArticle() !== null;
 			swap(doc);
 			if (push) {
 				history.pushState(null, '', url.href);
 			}
 			shownUrl = withoutHash(location.href);
+			if (reading) {
+				continueReading();
+			}
 		} catch (err) {
 			if (!ctrl.signal.aborted) {
 				console.warn('FreshTiles: in-page navigation aborted (' + err.message + '), loading normally');
@@ -685,13 +610,27 @@
 
 		document.querySelectorAll(THUMB).forEach(checkThumb);
 
-		const bar = document.createElement('div');
-		bar.className = 'freshtiles-reader-bar';
-		prevButton = makeButton('freshtiles-prev', texts.prev, () => step(-1));
-		nextButton = makeButton('freshtiles-next', texts.next, () => step(1));
-		bar.append(prevButton, nextButton, makeButton('freshtiles-close', texts.close, closeArticle));
-		document.body.append(bar);
-		document.addEventListener('freshrss:openArticle', updateStepButtons);
+		const close = document.createElement('button');
+		close.type = 'button';
+		close.className = 'freshtiles-close';
+		close.title = texts.close;
+		close.setAttribute('aria-label', texts.close);
+		close.addEventListener('click', closeArticle);
+		document.body.append(close);
+
+		// The arrows of FreshRSS: remember the open article before their own handler
+		// runs (capture), compare afterwards (bubbling).
+		const arrows = document.getElementById('nav_entries');
+		let previous = null;
+		arrows?.addEventListener('click', () => {
+			previous = activeArticle();
+		}, true);
+		arrows?.addEventListener('click', () => {
+			const article = activeArticle();
+			if (previous && article && article !== previous) {
+				fadeContent(article);
+			}
+		});
 
 		document.addEventListener('keydown', (e) => {
 			if (e.key !== 'Escape' || e.defaultPrevented || !activeArticle()) {
