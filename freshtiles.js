@@ -7,10 +7,10 @@
  * - feature tile: the first article image of a day becomes a wide tile
  * - page heading with unread counter in the toolbar
  * - closes the reading pane with Esc, the close button or a click outside
- * - switches filters, feeds and categories without a reload
+ * - switches filters, feeds, categories and searches without a reload
  */
-/* globals context, enforce_referrer_allowlist, init_load_more, load_more, mark_read_queue, pending_entries,
-	send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button */
+/* globals context, enforce_referrer_allowlist, init_column_categories, init_load_more, load_more, mark_read_queue,
+	pending_entries, send_mark_queue_tick, send_mark_read_queue_timeout, toggle_aside_click, toggle_bigMarkAsRead_button */
 (function () {
 	'use strict';
 
@@ -223,33 +223,20 @@
 	}
 
 	/* === Switching without a reload
-	 * Filters, feeds and categories load the new view in the background; only the
-	 * grid, the toolbar, the highlights in the sidebar, the search fields and the
-	 * title are replaced. If anything unexpected happens, the page loads normally.
+	 * Filters, feeds, categories and searches load the new view in the background; only
+	 * the grid, the toolbar, the list in the sidebar, the search fields and the title are
+	 * replaced. If anything unexpected happens, or if the browser does not support the
+	 * Navigation API, the page loads normally.
 	 * To turn this off: localStorage.setItem('freshtiles-nav', 'off').
 	 * Uses globals from FreshRSS’ main.js: context, pending_entries, mark_read_queue,
 	 * send_mark_queue_tick, send_mark_read_queue_timeout, load_more, init_load_more,
-	 * toggle_bigMarkAsRead_button, enforce_referrer_allowlist, toggle_aside_click. */
+	 * init_column_categories, toggle_bigMarkAsRead_button, enforce_referrer_allowlist, toggle_aside_click. */
 
-	/** Areas whose links bring another view into the grid */
-	const NAV_SCOPE = '#nav_menu_actions, #aside_feed, #new-article, #stream > .transition';
 	/** Stay in the toolbar: FreshRSS binds events directly to them */
 	const NAV_KEEP = '#nav_menu_toggle_aside, #nav_menu_actualize, .freshtiles-heading';
-	/** Feed menus that FreshRSS only inserts from a template on the first click */
-	const LAZY_MENU = 'ul.dropdown-menu, a.dropdown-close';
 
-	/** Address of the current view without the hash */
-	let shownUrl = '';
-	/** @type {AbortController|null} switch in progress */
-	let pending = null;
-
-	/**
-	 * @param {string} href
-	 * @returns {string} address without the hash
-	 */
-	function withoutHash(href) {
-		return href.split('#')[0];
-	}
+	/** @type {NavigateEvent|null} the most recent switch */
+	let latest = null;
 
 	/**
 	 * Whether the address is a normal view of this instance (feed, category, filter).
@@ -292,92 +279,6 @@
 	}
 
 	/**
-	 * Matches two trees of the same structure with each other.
-	 * @param {Element} a existing element
-	 * @param {Element} b counterpart from the new page
-	 * @param {Array<Element[]>} [pairs]
-	 * @returns {Array<Element[]>} pairs of [existing, new]
-	 * @throws {Error} if the structure differs
-	 */
-	function pairUp(a, b, pairs = []) {
-		let kids = [...a.children];
-		if (kids.length !== b.children.length && !b.querySelector(':scope > ul.dropdown-menu')) {
-			kids = kids.filter((el) => !el.matches(LAZY_MENU));
-		}
-		if (a.tagName !== b.tagName || kids.length !== b.children.length) {
-			throw new Error('aside');
-		}
-		pairs.push([a, b]);
-		kids.forEach((el, i) => pairUp(el, b.children[i], pairs));
-		return pairs;
-	}
-
-	/**
-	 * Whether an attribute in the sidebar belongs to the browser: FreshRSS itself
-	 * remembers unfolded categories (class and height of the list, arrow icon).
-	 * @param {Element} el
-	 * @param {string} name
-	 * @returns {boolean}
-	 */
-	function isClientState(el, name) {
-		return (el.matches('ul.tree-folder-items') && (name === 'class' || name === 'style')) ||
-			((name === 'src' || name === 'alt') && el.closest('.dropdown-toggle') !== null);
-	}
-
-	/**
-	 * Copies the attributes of the new sidebar (active entry, counters, links with
-	 * filters) to the existing one; a hidden sidebar stays hidden.
-	 * @param {Array<Element[]>} pairs
-	 */
-	function syncAside(pairs) {
-		const aside = pairs[0][0];
-		const hidden = aside.classList.contains('is-hidden');
-		const visible = aside.classList.contains('visible');
-		for (const [el, next] of pairs) {
-			for (const name of el.getAttributeNames()) {
-				if (!next.hasAttribute(name) && !isClientState(el, name)) {
-					el.removeAttribute(name);
-				}
-			}
-			for (const name of next.getAttributeNames()) {
-				const value = next.getAttribute(name);
-				if (el.getAttribute(name) !== value && !isClientState(el, name)) {
-					el.setAttribute(name, value);
-				}
-			}
-		}
-		aside.classList.toggle('is-hidden', hidden);
-		aside.classList.toggle('visible', visible);
-	}
-
-	/**
-	 * Categories whose selection changes, and whether FreshRSS would show them
-	 * unfolded afterwards (setting “Categories to unfold”). Read before syncAside.
-	 * @param {Array<Element[]>} pairs
-	 * @returns {Array<[Element, boolean]>} [category, should be open]
-	 */
-	function changedCategories(pairs) {
-		return pairs
-			.filter(([el, next]) => el.matches('li.tree-folder.category') &&
-				el.classList.contains('active') !== next.classList.contains('active'))
-			.map(([el, next]) => [el, next.querySelector(':scope > ul.tree-folder-items')?.classList.contains('active') === true]);
-	}
-
-	/**
-	 * Folds or unfolds categories as on page load, using the arrow of FreshRSS: that
-	 * way its animation and its memory of the state work as well.
-	 * @param {Array<[Element, boolean]>} changes
-	 */
-	function foldCategories(changes) {
-		for (const [category, open] of changes) {
-			const isOpen = category.querySelector(':scope > ul.tree-folder-items')?.classList.contains('active') === true;
-			if (isOpen !== open) {
-				category.querySelector(':scope > .tree-folder-title > button.dropdown-toggle')?.click();
-			}
-		}
-	}
-
-	/**
 	 * Copies the hidden fields of the search (view, feed, filter), so that a search
 	 * looks in the new view.
 	 * @param {Document} doc
@@ -401,12 +302,14 @@
 	 */
 	function swap(doc) {
 		const aside = document.getElementById('aside_feed');
+		const feeds = aside?.querySelector('#sidebar');
 		const nav = document.querySelector('.nav_menu');
 		const nextStream = doc.querySelector('#stream.normal');
 		const nextAside = doc.getElementById('aside_feed');
+		const nextFeeds = nextAside?.querySelector('#sidebar');
 		const nextNav = doc.querySelector('.nav_menu');
-		if (!aside || !nav || !nextStream || !nextAside || !nextNav ||
-			nextStream.classList.contains('alert-warn') || typeof init_load_more !== 'function') {
+		if (!feeds || !nav || !nextStream || !nextFeeds || !nextNav || nextStream.classList.contains('alert-warn') ||
+			typeof init_load_more !== 'function' || typeof init_column_categories !== 'function') {
 			throw new Error('structure');
 		}
 		// Same session, otherwise forms and marks would be invalid
@@ -414,8 +317,9 @@
 		if (!vars.context?.csrf || vars.context.csrf !== context.csrf) {
 			throw new Error('session');
 		}
-		const pairs = pairUp(aside, nextAside);
 
+		// Sorting, for example, depends on the view
+		Object.assign(context, vars.context);
 		document.title = doc.title;
 		syncSearch(doc);
 
@@ -428,9 +332,19 @@
 			nav.prepend(...groups);
 		}
 
-		const folds = changedCategories(pairs);
-		syncAside(pairs);
-		foldCategories(folds);
+		// Loaded feed icons move to the new list, as new ones would flicker
+		document.adoptNode(nextFeeds);
+		for (const icon of nextFeeds.querySelectorAll('.feed .favicon')) {
+			const loaded = document.getElementById(icon.closest('.feed').id)?.querySelector('.favicon');
+			if (loaded?.src === icon.src) {
+				icon.replaceWith(loaded);
+			}
+		}
+		// FreshRSS listens on the list itself; only its entries are replaced
+		aside.classList.toggle('state_unread', nextAside.classList.contains('state_unread'));
+		feeds.replaceChildren(...nextFeeds.childNodes);
+		// Unfolds remembered categories and restores the scroll position, as on page load
+		init_column_categories();
 		// On mobile the sidebar lies on top of the content: close it after a selection
 		if (window.matchMedia(NARROW).matches && aside.classList.contains('visible') &&
 			typeof toggle_aside_click === 'function') {
@@ -457,9 +371,6 @@
 			toggle_bigMarkAsRead_button();
 		}
 		updateHeading();
-		// On the next real page load FreshRSS restores the saved scroll position of the
-		// sidebar; here the sidebar was never left
-		sessionStorage.removeItem('FreshRSS_sidebar_scrollTop');
 	}
 
 	/**
@@ -479,81 +390,53 @@
 	}
 
 	/**
-	 * Opens a normal view without a reload; if something goes wrong, with one.
-	 * @param {string} href
-	 * @param {boolean} push new history entry (not for back and forward)
+	 * Fetches the view of a navigation and puts it into the page. Its address is already
+	 * in the address bar, so if something goes wrong, a reload is enough.
+	 * @param {NavigateEvent} e
 	 */
-	async function go(href, push) {
-		pending?.abort();
-		const ctrl = new AbortController();
-		pending = ctrl;
+	async function load(e) {
+		latest = e;
 		stream.classList.add('freshtiles-loading');
 		try {
 			await settleMarks();
 			if (loadingMore()) {
 				throw new Error('load more');
 			}
-			const res = await fetch(href, { credentials: 'same-origin', signal: ctrl.signal });
-			const url = new URL(res.url);
-			if (!res.ok || !isStreamUrl(url)) {
+			const res = await fetch(e.destination.url, { credentials: 'same-origin', signal: e.signal });
+			if (!res.ok || !isStreamUrl(new URL(res.url))) {
 				throw new Error('response');
 			}
 			const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-			if (ctrl.signal.aborted) {
-				return;
-			}
+			e.signal.throwIfAborted();
 			if (loadingMore() || Object.keys(pending_entries).length > 0) {
 				throw new Error('busy');
 			}
 			// At the end of a list, the arrows of FreshRSS go on to another feed
-			const reading = push && activeArticle() !== null;
+			const reading = e.navigationType === 'push' && activeArticle() !== null;
 			swap(doc);
-			if (push) {
-				history.pushState(null, '', url.href);
-			}
-			shownUrl = withoutHash(location.href);
 			if (reading) {
 				continueReading();
 			}
 		} catch (err) {
-			if (!ctrl.signal.aborted) {
+			if (!e.signal.aborted) {
 				console.warn('FreshTiles: in-page navigation aborted (' + err.message + '), loading normally');
-				location.assign(href);
+				location.reload();
 			}
 		} finally {
-			if (pending === ctrl) {
-				pending = null;
+			if (latest === e) {
 				stream.classList.remove('freshtiles-loading');
 			}
 		}
 	}
 
 	/**
-	 * Catches clicks on filters, feeds and categories. Runs after FreshRSS’ own
-	 * handlers (bubbling): whatever they have prevented stays untouched.
-	 * @param {MouseEvent} e
+	 * Takes over links, searches, back and forward between normal views.
+	 * @param {NavigateEvent} e
 	 */
-	function onNavClick(e) {
-		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-			return;
-		}
-		const link = e.target instanceof Element ? e.target.closest('a[href]') : null;
-		if (!link || !link.closest(NAV_SCOPE) || link.target || link.hasAttribute('download') ||
-			link.getAttribute('href').startsWith('#')) {
-			return;
-		}
-		const url = new URL(link.href, location.href);
-		if (!isStreamUrl(url) || (url.hash && withoutHash(url.href) === shownUrl)) {
-			return;
-		}
-		e.preventDefault();
-		go(url.href, true);
-	}
-
-	/** Back and forward between views, also without a reload. */
-	function onPopState() {
-		if (withoutHash(location.href) !== shownUrl) {
-			go(location.href, false);
+	function onNavigate(e) {
+		if (e.canIntercept && !e.hashChange && !e.formData && e.downloadRequest === null &&
+			e.navigationType !== 'reload' && isStreamUrl(new URL(e.destination.url))) {
+			e.intercept({ handler: () => load(e), scroll: 'manual' });
 		}
 	}
 
@@ -682,10 +565,8 @@
 			}
 		}).observe(stream, { childList: true });
 
-		if (localStorage.getItem('freshtiles-nav') !== 'off') {
-			shownUrl = withoutHash(location.href);
-			document.addEventListener('click', onNavClick);
-			window.addEventListener('popstate', onPopState);
+		if (localStorage.getItem('freshtiles-nav') !== 'off' && 'navigation' in window) {
+			window.navigation.addEventListener('navigate', onNavigate);
 		}
 	}
 

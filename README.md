@@ -23,7 +23,7 @@ Dark and light.
   enough.
 - Articles open in a reading pane with a progress line. Close it with Esc, the
   × button or a click next to it; the arrows go to the previous and next article.
-- Filters, feeds, categories and labels switch without reloading the page.
+- Filters, feeds, categories, labels and searches switch without reloading the page.
 - Dark and light variant, following the system setting.
 - Single-column layout on small screens.
 - Right-to-left layout for Hebrew and Persian.
@@ -34,9 +34,10 @@ Dark and light.
 Tested with **FreshRSS 1.31.0**, in Chrome and Firefox 159. Only the
 current FreshRSS version is tested. Safari is untested.
 
-Switching without a reload relies on internals of FreshRSS’ `main.js`. If a later
-version changes them, the page loads normally instead and the browser console
-says why.
+Switching without a reload needs the Navigation API (Chrome 105, Firefox 147,
+Safari 26.2 or later); older browsers load each page as usual. It also relies on
+internals of FreshRSS’ `main.js`. If a later version changes them, the page loads
+normally instead and the browser console says why.
 
 ## Installation
 
