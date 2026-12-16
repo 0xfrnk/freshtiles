@@ -6,7 +6,6 @@
  * - removes thumbnails that do not load or are just pixels or icons
  * - staggered grid: each tile spans as many grid rows as it is high
  * - feature tile: the first article image of a day becomes a wide tile
- * - relative times (“5 min. ago”), full date as a tooltip
  * - page heading with unread counter in the toolbar
  * - closes the reading pane with Esc, the close button or a click outside
  * - switches filters, feeds and categories without a reload
@@ -37,12 +36,6 @@
 	const LOAD_TIMEOUT = 10000;
 
 	const lang = document.documentElement.lang || 'en';
-	const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
-	// UTC, because wallClock() has already applied the time zone
-	const fmtTime = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
-	const fmtWeekday = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
-	const fmtDay = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-	const fmtDayYear = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 	/** Texts that FreshRSS does not provide; languages without an entry get English. */
 	const TEXTS = {
@@ -98,79 +91,6 @@
 			e.target.remove();
 		}
 	}, true);
-
-	/**
-	 * Shifts a point in time so that its UTC fields show the local time in the time
-	 * zone from the FreshRSS settings (the one of the browser may differ).
-	 * @param {Date} date
-	 * @param {string} iso time from FreshRSS including the offset, e.g. “…T17:12:00+01:00”
-	 * @returns {Date}
-	 */
-	function wallClock(date, iso) {
-		const [, sign, hours, minutes] = iso.match(/([+-])(\d\d):(\d\d)$/) ?? ['', '+', '0', '0'];
-		return new Date(date.getTime() + Number(sign + '1') * (hours * 60 + Number(minutes)) * 60000);
-	}
-
-	/**
-	 * Short relative time for a date; both values come from wallClock().
-	 * @param {Date} date
-	 * @param {Date} now
-	 * @returns {string}
-	 */
-	function relative(date, now) {
-		const seconds = (now - date) / 1000;
-		if (seconds < 60) {
-			return rtf.format(0, 'second');
-		}
-		if (seconds < 3600) {
-			return rtf.format(-Math.round(seconds / 60), 'minute');
-		}
-		const today = new Date(now);
-		today.setUTCHours(0, 0, 0, 0);
-		if (date >= today) {
-			return rtf.format(-Math.round(seconds / 3600), 'hour');
-		}
-		const yesterday = new Date(today);
-		yesterday.setUTCDate(today.getUTCDate() - 1);
-		if (date >= yesterday) {
-			return rtf.format(-1, 'day') + ', ' + fmtTime.format(date);
-		}
-		const weekAgo = new Date(today);
-		weekAgo.setUTCDate(today.getUTCDate() - 6);
-		if (date >= weekAgo) {
-			return fmtWeekday.format(date) + ', ' + fmtTime.format(date);
-		}
-		return (date.getUTCFullYear() === now.getUTCFullYear() ? fmtDay : fmtDayYear).format(date);
-	}
-
-	/**
-	 * Replaces the date on a tile or action bar with a relative one.
-	 * @param {HTMLTimeElement} time
-	 * @param {Date} now
-	 */
-	function applyRelative(time, now) {
-		const iso = time.getAttribute('datetime');
-		const date = new Date(iso);
-		if (Number.isNaN(date.getTime())) {
-			return;
-		}
-		if (!time.dataset.freshtilesFull) {
-			time.dataset.freshtilesFull = time.textContent.trim();
-			time.title = time.dataset.freshtilesFull;
-		}
-		const text = relative(wallClock(date, iso), wallClock(now, iso));
-		if (time.textContent !== text) {
-			time.textContent = text;
-		}
-	}
-
-	/**
-	 * @param {ParentNode} root
-	 */
-	function updateTimes(root) {
-		const now = new Date();
-		root.querySelectorAll(':is(.flux_header, .bottom) time[datetime]').forEach((t) => applyRelative(t, now));
-	}
 
 	/**
 	 * Sets the row span of a grid element according to its height.
@@ -229,7 +149,6 @@
 		if (el.classList.contains('transition')) {
 			markFeature(el);
 		}
-		updateTimes(el);
 	}
 
 	/**
@@ -658,6 +577,8 @@
 		stream.classList.add('freshtiles-masonry');
 
 		init_load_more(stream);
+		// Extensions process new articles on this event, as when FreshRSS loads more
+		document.body.dispatchEvent(new Event('freshrss:load-more', { bubbles: true }));
 		if (typeof toggle_bigMarkAsRead_button === 'function') {
 			toggle_bigMarkAsRead_button();
 		}
@@ -852,8 +773,6 @@
 				});
 			}
 		}).observe(stream, { childList: true });
-
-		setInterval(() => updateTimes(stream), 60000);
 
 		if (localStorage.getItem('freshtiles-nav') !== 'off') {
 			shownUrl = withoutHash(location.href);

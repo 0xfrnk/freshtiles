@@ -4,7 +4,7 @@
  * FreshTiles – a theme for FreshRSS, dark and light.
  * Only builds on the base stylesheet frss.css (layout, dropdown mechanics);
  * everything visible comes from here. freshtiles.js adds the staggered grid, the
- * feature tiles, the page heading, relative times and closing the reading pane;
+ * feature tiles, the page heading and closing the reading pane;
  * without the script an even grid remains.
  *
  * Desktop layout: the sidebar stays in place while scrolling, the toolbar with
@@ -1656,6 +1656,7 @@ img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/
 
 #stream.normal .flux .flux_header > .item.link {
 	grid-area: link;
+	justify-self: end;
 	margin-right: calc(-1 * var(--freshtiles-icon-pad));
 }
 
@@ -1784,6 +1785,8 @@ html:has(#stream.normal > .flux.active) {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: .2rem;
+	/* as high as the arrows and close button next to it */
+	min-height: var(--freshtiles-reader-btn);
 }
 
 #stream.normal > .flux.active > .flux_content > footer .bottom > .item {
@@ -1822,6 +1825,12 @@ html:has(#stream.normal > .flux.active) {
 	gap: .4rem;
 	text-decoration: none;
 	transition: background-color var(--freshtiles-fast), color var(--freshtiles-fast);
+}
+
+/* The padding comes from the .dropdown-toggle inside */
+.flux_content .bottom .item-element.dropdown {
+	padding: 0;
+	display: block;
 }
 
 .flux_content .bottom .item-element:hover,
@@ -2554,7 +2563,6 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 	#stream.normal > .flux.active > .flux_content > footer .bottom {
 		flex-wrap: nowrap;
 		gap: 0;
-		min-height: var(--freshtiles-reader-btn);
 	}
 
 	#stream.normal > .flux.active > .flux_content > footer .bottom > .item:not(.date) {
@@ -2569,11 +2577,6 @@ body:has(#stream.normal > .flux.active) .freshtiles-reader-bar {
 		height: var(--freshtiles-reader-btn);
 		place-items: center;
 		box-sizing: border-box;
-	}
-
-	#stream.normal > .flux.active > .flux_content > footer .bottom .item-element.dropdown {
-		padding: 0;
-		display: block;
 	}
 
 	#stream.normal > .flux.active > .flux_content > footer .bottom .dropdown-label {

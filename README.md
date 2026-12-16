@@ -25,7 +25,6 @@ Dark and light.
   × button or a click next to it; the arrows go to the previous and next article.
 - Filters, feeds, categories and labels switch without reloading the page.
 - Dark and light variant, following the system setting.
-- Relative times, with the full date as a tooltip.
 - Single-column layout on small screens.
 - Right-to-left layout for Hebrew and Persian.
 - Without JavaScript you still get a regular tile grid.
@@ -70,6 +69,10 @@ All options under *Configuration → Display* work. A few notes:
 - **Thumbnail:** landscape is 16:9, square 1:1, portrait 3:4. Below a window width
   of 1600 px the feature tile is always 2:1.
 - **Content width** applies to the reading pane and the reader view.
+- **Relative dates:** the theme shows dates the way FreshRSS does. If you prefer
+  “5 hours ago”, install the
+  [Date Format](https://github.com/aledeg/xExtension-DateFormat) extension and turn
+  on relative dates there. It is tested with FreshTiles.
 - **Language:** the theme’s own labels exist in English and German; all other
   languages fall back to English.
 
