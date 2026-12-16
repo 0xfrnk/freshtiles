@@ -2298,6 +2298,84 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	text-shadow: none;
 }
 
+/* In the global view, the whole row is the link: the counter of FreshRSS (::after) covers
+ * the row, the title of the category fills its bar */
+
+#stream.global .box-content {
+	padding: .5rem;
+}
+
+#stream.global .feed.item {
+	--freshtiles-feed-pad: .6rem;
+	/* Favicon and the space after it */
+	--freshtiles-feed-indent: 1.5rem;
+	padding: .4rem calc(var(--freshtiles-feed-pad) + var(--freshtiles-feed-indent)) .4rem 4rem;
+	border: 0;
+	border-radius: var(--freshtiles-radius-sm);
+	text-indent: calc(-1 * var(--freshtiles-feed-indent));
+	transition: background-color var(--freshtiles-fast);
+}
+
+#stream.global .feed.item .item-title::after {
+	margin: 0;
+	padding: 0 var(--freshtiles-feed-pad);
+	color: var(--freshtiles-text-muted);
+	border-radius: 0;
+	display: grid;
+	inset: 0;
+	align-items: center;
+	justify-content: end;
+	font-variant-numeric: tabular-nums;
+	transition: color var(--freshtiles-fast);
+}
+
+#stream.global .feed.item .item-title[data-unread="0"]::after {
+	content: "";
+	position: absolute;
+}
+
+/* Line between two rows; with state_unread, FreshRSS hides the feeds without unread articles */
+#stream.global:not(.state_unread) .feed.item + .feed.item::before,
+#stream.global .feed.item:not([data-unread="0"]) ~ .feed.item::before {
+	content: "";
+	border-top: 1px solid var(--freshtiles-border);
+	position: absolute;
+	inset-inline: calc(var(--freshtiles-feed-pad) + var(--freshtiles-feed-indent)) var(--freshtiles-feed-pad);
+	top: -1px;
+}
+
+#stream.global .box-title {
+	padding: 0;
+	transition: background-color var(--freshtiles-fast);
+}
+
+#stream.global .box-title .title {
+	padding: .25rem 1rem;
+	display: block;
+}
+
+/* z-index: above the line of the next row */
+#stream.global .feed.item:hover {
+	background: var(--freshtiles-surface-2);
+	z-index: 1;
+}
+
+#stream.global .feed.item:hover::before {
+	opacity: 0;
+}
+
+#stream.global .feed.item:not([data-priority="20"]) .item-title {
+	text-decoration: none;
+}
+
+#stream.global .feed.item:hover .item-title::after {
+	color: var(--freshtiles-accent-text);
+}
+
+#stream.global .box-title:hover {
+	background: var(--freshtiles-surface-3);
+}
+
 /*=== Global view: articles in a window, above the sticky toolbar and below the
  * settings panel of FreshRSS (99 and up) */
 
