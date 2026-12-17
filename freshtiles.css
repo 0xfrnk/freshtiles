@@ -15,7 +15,7 @@
  * one applies. FreshRSS sets .darkMode_auto when “Automatic dark mode” is set to
  * “Auto”: FreshTiles then follows the system, otherwise it stays dark.
  *
- * freshtiles.rtl.css (Hebrew, Persian) is generated from this file, see README;
+ * freshtiles.rtl.css (Arabic, Hebrew, Persian) is generated from this file, see README;
  * rtlcss inserts the values given in rtl comments there.
  */
 
@@ -262,10 +262,6 @@ textarea:disabled {
 	opacity: .55;
 }
 
-input[type="range"] {
-	accent-color: var(--freshtiles-accent);
-}
-
 /* min-width, because frss.css sets the width with !important */
 input[type="checkbox"],
 input[type="radio"] {
@@ -404,7 +400,7 @@ option {
 	left: calc(100% - 1.5em - 5px);
 }
 
-/* Preview of the themes (Settings → Display) */
+/* Preview of the content selector (settings of a feed) */
 .preview_controls {
 	margin: .75rem 0;
 	max-width: 640px;
@@ -412,6 +408,7 @@ option {
 	box-sizing: border-box;
 }
 
+/* Preview of the themes (Settings → Display) */
 .theme-preview-list {
 	height: auto;
 	border-radius: var(--freshtiles-radius-sm);
@@ -533,10 +530,6 @@ input[type="file"] {
 .header .btn:hover,
 .aside .btn:not(.btn-important):hover {
 	background: var(--freshtiles-surface-3);
-}
-
-.header .btn.active {
-	background: var(--freshtiles-accent-soft);
 }
 
 /* Joined groups (input + button, button + menu) */
@@ -665,11 +658,6 @@ input[type="file"] {
 	font-size: .75rem;
 }
 
-.nav-list .nav-form {
-	padding: .5rem 1rem;
-	text-align: center;
-}
-
 /*=== Dropdowns */
 .dropdown-menu {
 	margin: .4rem 0 0;
@@ -768,12 +756,6 @@ input[type="file"] {
 /* The menu has the colour of a button */
 .dropdown-menu .btn {
 	background: var(--freshtiles-surface-3);
-}
-
-.dropdown-menu .input select,
-.dropdown-menu .input input {
-	margin: 0 auto .3rem;
-	padding: .25rem .5rem;
 }
 
 /*=== Alerts */
@@ -892,11 +874,6 @@ input[type="file"] {
 	margin-bottom: 1.25rem;
 	display: block;
 	break-inside: avoid;
-}
-
-.drop-section > .box.double-width,
-.drop-section > .box:target {
-	grid-column: 1 / -1;
 }
 
 .box .box-title {
@@ -1130,8 +1107,6 @@ img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/s
 
 img.icon[src*="/rss.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/rss.svg"); }
 
-img.icon[src*="/filter.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/filter.svg"); }
-
 img.icon[src*="/key.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/key.svg"); }
 
 img.icon[src*="/stats.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/stats.svg"); }
@@ -1184,10 +1159,6 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	background: var(--freshtiles-sidebar);
 	border-right: 1px solid var(--freshtiles-border);
 	text-align: left;
-}
-
-.header > .item.title h1 {
-	margin: 0;
 }
 
 .header > .item.title a {
@@ -1813,8 +1784,9 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 		translate var(--freshtiles-slow) var(--freshtiles-ease);
 }
 
-/* Fade in tiles loaded later (freshtiles.js sets .freshtiles-new); tiles present at
- * page load are shown at once, otherwise every page change would flicker.
+/* Fade in tiles that arrive after the page has loaded, with “Load more” or a switch
+ * without a reload (freshtiles.js sets .freshtiles-new); tiles present at page load are
+ * shown at once, otherwise every page change would flicker.
  * No fill-mode: a held animation creates its own layer, and the reading pane
  * would then end up below the dimmed backdrop */
 
@@ -2913,11 +2885,6 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	height: 1.1rem;
 }
 
-.aside.aside_feed .nav-form input,
-.aside.aside_feed .nav-form select {
-	width: 100%;
-}
-
 /*=== Notifications at the bottom as a toast */
 .notification {
 	padding: .75rem 3.25rem .75rem 1.1rem;
@@ -2997,16 +2964,6 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	margin: 1.25rem 0;
 }
 
-/*=== Statistics */
-.stat {
-	margin: 1rem 0 2rem;
-}
-
-.stat > table td,
-.stat > table th {
-	text-align: center;
-}
-
 /*=== Large screens: four columns at most, more space, less text */
 
 @media (min-width: 1600px) {
@@ -3080,7 +3037,7 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	}
 }
 
-/* Actions only on hover or via keyboard; set favourites stay visible */
+/* Actions only on hover or via keyboard; unread marks and favourites stay visible */
 
 @media (min-width: 1600px) and (hover: hover) {
 	:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .labels, .share, .link) {

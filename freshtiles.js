@@ -342,9 +342,7 @@
 		stream.className = fresh.className;
 		stream.replaceChildren(...fresh.childNodes);
 		window.scrollTo({ top: 0, behavior: 'instant' });
-		const elements = [...stream.children];
-		elements.forEach(prepare);
-		fitNow(elements);
+		fitNow([...stream.children]);
 		stream.classList.add('freshtiles-masonry');
 
 		init_load_more(stream);
@@ -546,7 +544,7 @@
 		new MutationObserver((records) => {
 			for (const record of records) {
 				record.addedNodes.forEach((node) => {
-					// Only tiles loaded later fade in (animation in freshtiles.css)
+					// Tiles that arrive after page load fade in (animation in freshtiles.css)
 					if (node instanceof Element && node.classList.contains('flux')) {
 						node.classList.add('freshtiles-new');
 					}
