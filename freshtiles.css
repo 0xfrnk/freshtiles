@@ -1518,13 +1518,6 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	backdrop-filter: none;
 }
 
-/* The FixedNavMenu extension sets .sticker (position: fixed) while scrolling;
- * the bar is sticky here anyway, and fixed would take it out of the grid */
-
-.nav_menu.sticker {
-	position: sticky;
-}
-
 .nav_menu .group {
 	margin: 0;
 	padding: 3px;
@@ -3166,8 +3159,7 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	}
 
 	/* If it were sticky, the multi-line bar would take up too much space */
-	.nav_menu,
-	.nav_menu.sticker {
+	.nav_menu {
 		position: relative;
 		gap: .25rem .35rem;
 		padding: .5rem .75rem;

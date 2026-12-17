@@ -293,7 +293,7 @@
 		const nextAside = doc.getElementById('aside_feed');
 		const nextFeeds = nextAside?.querySelector('#sidebar');
 		const nextNav = doc.querySelector('.nav_menu');
-		if (!feeds || !nav || !nextStream || !nextFeeds || !nextNav || nextStream.classList.contains('alert-warn') ||
+		if (!feeds || !nav || !nextStream || !nextFeeds || !nextNav ||
 			typeof init_load_more !== 'function' || typeof init_column_categories !== 'function') {
 			throw new Error('structure');
 		}
@@ -493,7 +493,7 @@
 
 		// The window of the global view (#panel) is filled by FreshRSS after a click
 		stream = document.querySelector('#stream.normal, #panel');
-		if (!stream || stream.classList.contains('alert-warn')) {
+		if (!stream) {
 			return;
 		}
 
