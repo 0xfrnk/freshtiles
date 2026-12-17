@@ -20,7 +20,7 @@ Dark and light.
 
 - Tiles are as tall as their content and stay in chronological order, row by row.
   The first article of a day becomes a wide feature tile if its image is large
-  enough.
+  enough and the grid has at least three columns.
 - If the thumbnail of a feed is too small for its tile, a larger image from the
   article takes its place.
 - Articles open in a reading pane with a progress line. Close it with Esc, the
@@ -29,13 +29,15 @@ Dark and light.
   Pages that do load, such as the settings, fade into each other.
 - Dark and light variant, following the system setting.
 - Single-column layout on small screens.
-- Right-to-left layout for Hebrew and Persian.
+- Right-to-left layout for Arabic, Hebrew and Persian.
 - Without JavaScript you still get a regular tile grid.
 
 ## Requirements
 
 Tested with **FreshRSS 1.31.0**, in Chrome and Firefox 159. Only the
 current FreshRSS version is tested. Safari is untested.
+
+The CSS needs Chrome 123, Firefox 121 or Safari 17.5 or later.
 
 Switching without a reload needs the Navigation API (Chrome 105, Firefox 147,
 Safari 26.2 or later); older browsers load each page as usual. It also relies on
@@ -73,8 +75,8 @@ Then choose “FreshTiles” under *Configuration → Display → Theme*. To upd
 All options under *Configuration → Display* work. A few notes:
 
 - **Automatic dark mode:** “Auto” follows the system, “No” keeps the theme dark.
-- **Thumbnail:** landscape is 16:9, square 1:1, portrait 3:4. Below a window width
-  of 1600 px the feature tile is always 2:1.
+- **Thumbnail:** landscape is 16:9, square 1:1, portrait 3:4. The feature tile is
+  always 2:1 below a window width of 1600 px; above that, landscape becomes 4:3.
 - **Content width** applies to the reading pane and the reader view.
 - **Navigation buttons:** the arrows in the reading pane are the ones FreshRSS shows
   in the sidebar. If you turn the buttons off, the arrows are gone there as well.
@@ -85,11 +87,11 @@ All options under *Configuration → Display* work. A few notes:
 - **Language:** the theme’s own labels exist in English and German; all other
   languages fall back to English.
 
-Clicking a feed, category or filter only replaces the tiles instead of loading the
-whole page. If that causes trouble, for example with an extension, you can turn it
-off for your browser: open the browser console (F12) and run
-`localStorage.setItem('freshtiles-nav', 'off')`. To turn it back on, run
-`localStorage.removeItem('freshtiles-nav')`.
+Clicking a feed, category, label or filter, or searching, only replaces the tiles,
+the toolbar and the feed list instead of loading the whole page. If that causes
+trouble, you can turn it off for your browser: open the browser console (F12), run
+`localStorage.setItem('freshtiles-nav', 'off')` and reload the page. To turn it back
+on, run `localStorage.removeItem('freshtiles-nav')` and reload again.
 
 ## Customising
 
