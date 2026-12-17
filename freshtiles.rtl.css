@@ -2135,6 +2135,8 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	cursor: auto;
 	/* no fill-mode, otherwise the pane would stay the reference for .dropdown-close */
 	animation: freshtiles-drawer var(--freshtiles-slow) var(--freshtiles-ease);
+	/* not a transition: freshtiles.js takes duration and easing from here */
+	transition: none var(--freshtiles-fast) var(--freshtiles-ease);
 }
 
 /* Dimmed background; a click on it closes the pane (freshtiles.js). The window of the

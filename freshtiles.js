@@ -156,13 +156,11 @@
 			return;
 		}
 		content.getAnimations().forEach((animation) => animation.cancel());
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			return;
-		}
+		// Set in freshtiles.css; the browser always gives the duration in seconds
 		const css = getComputedStyle(content);
 		const timing = {
-			duration: parseFloat(css.getPropertyValue('--freshtiles-fast')) * 1000,
-			easing: css.getPropertyValue('--freshtiles-ease'),
+			duration: parseFloat(css.transitionDuration) * 1000,
+			easing: css.transitionTimingFunction,
 		};
 		for (const child of content.children) {
 			child.animate({ opacity: [0, 1] }, timing);
