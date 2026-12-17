@@ -2105,6 +2105,15 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	font-size: .95rem;
 }
 
+/* Articles open in the reading pane, even if FreshRSS is set to show them unfolded.
+ * Without scripts the pane cannot open, so there they stay in the tile */
+
+@media (scripting: enabled) {
+	:is(#stream.normal, #panel) > .flux:not(.active) > .flux_content {
+		display: none;
+	}
+}
+
 /*=== Reading pane: an opened article slides in from the right */
 :is(#stream.normal, #panel) > .flux.active > .flux_content {
 	margin: 0;

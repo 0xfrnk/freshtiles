@@ -84,6 +84,8 @@ All options under *Configuration → Display* work. A few notes:
   “5 hours ago”, install the
   [Date Format](https://github.com/aledeg/xExtension-DateFormat) extension and turn
   on relative dates there. It is tested with FreshTiles.
+- **Show articles unfolded by default** (*Configuration → Reading*) only applies to the
+  reader view and without JavaScript; from the tiles, articles open in the reading pane.
 - **Language:** the theme’s own labels exist in English and German; all other
   languages fall back to English.
 
