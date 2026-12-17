@@ -39,7 +39,7 @@
 	--freshtiles-text: light-dark(#1f2530, #d8dce3);
 	--freshtiles-text-soft: light-dark(#39414e, #c4cad3);
 	--freshtiles-text-muted: light-dark(#545d6c, #99a1ae);
-	--freshtiles-text-faint: light-dark(#5f6877, #7b8393);
+	--freshtiles-text-faint: light-dark(#5f6877, #878f9e);
 	--freshtiles-accent: light-dark(#186672, #93cbd3);
 	/* Accent used as text or icon; add a separate value here if it lacks contrast with the background */
 	--freshtiles-accent-text: var(--freshtiles-accent);
@@ -686,9 +686,11 @@ input[type="file"] {
 	display: none;
 }
 
+/* Menus have a lighter background, so their headings need more contrast */
 .dropdown-header,
 .dropdown-section-title {
 	padding: .5rem .75rem .25rem;
+	color: var(--freshtiles-text-muted);
 	font-size: .75rem;
 }
 
