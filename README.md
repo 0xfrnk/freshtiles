@@ -26,6 +26,7 @@ Dark and light.
 - Articles open in a reading pane with a progress line. Close it with Esc, the
   × button or a click next to it; the arrows go to the previous and next article.
 - Filters, feeds, categories, labels and searches switch without reloading the page.
+  Pages that do load, such as the settings, fade into each other.
 - Dark and light variant, following the system setting.
 - Single-column layout on small screens.
 - Right-to-left layout for Hebrew and Persian.
@@ -40,6 +41,9 @@ Switching without a reload needs the Navigation API (Chrome 105, Firefox 147,
 Safari 26.2 or later); older browsers load each page as usual. It also relies on
 internals of FreshRSS’ `main.js`. If a later version changes them, the page loads
 normally instead and the browser console says why.
+
+The fade between pages works in Chrome, which may skip it now and then. Firefox 159
+does not support it and changes pages without a fade.
 
 ## Installation
 

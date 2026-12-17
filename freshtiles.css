@@ -3370,6 +3370,27 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 
 /*=== Motion */
 
+/* Pages that load anew fade into each other. The old page stays until freshtiles.js has
+ * set up the new one, instead of the empty background; the same limit applies. */
+
+@view-transition {
+	navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--freshtiles-slow);
+	animation-timing-function: var(--freshtiles-ease);
+}
+
+html:not(.freshtiles-ready)::view-transition-old(root) {
+	animation: none;
+}
+
+html:not(.freshtiles-ready)::view-transition-new(root) {
+	animation: freshtiles-hold var(--freshtiles-hold) step-end;
+}
+
 @keyframes freshtiles-hold {
 	from {
 		visibility: hidden;
@@ -3429,6 +3450,10 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	:root {
 		--freshtiles-press: 1;
 		--freshtiles-slow: .01ms;
+	}
+
+	@view-transition {
+		navigation: none;
 	}
 
 	*,
