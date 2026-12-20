@@ -103,10 +103,10 @@ The theme has additions for
 [Daily Digest](https://github.com/stdAri/xExtension-DailyDigest), which has an AI
 write summaries of new articles (written for version 0.4.1):
 
-- The numbers in a summary open the article on top of it instead of in a new tab.
-  Closing it leads back to the same place in the summary.
-- The numbers and the links to the original are buttons that are easier to hit. An
-  icon replaces the word “Original”.
+- The sources in a summary show the name of the feed instead of a number. A click
+  opens the article on top of the summary instead of in a new tab, and closing it
+  leads back to the same place.
+- An icon next to the name opens the original. It replaces the word “Original”.
 
 ## Customising
 

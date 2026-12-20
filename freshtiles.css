@@ -2461,40 +2461,52 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	text-decoration-color: var(--freshtiles-accent);
 }
 
-/* Citations in the summaries of the extension Daily Digest: the number opens the article
- * here, the icon the original. The brackets and the word behind the icon have no size.
- * Only the number has a title; FreshRSS adds rel to both on click. */
+/* Citations in the summaries of the extension Daily Digest: the name of the feed opens the
+ * article here, the icon the original. freshtiles.js puts the name in place of a number.
+ * The brackets and the word behind the icon have no size. Only the first link has a title;
+ * FreshRSS adds rel to both on click. */
 
 .content .daily-digest sup:has(a[title]) {
+	margin-inline-end: -.4rem;
 	font-size: 0;
 	vertical-align: .3rem;
+	unicode-bidi: isolate; /* keeps the order of name and icon in right-to-left text */
 }
 
 .content .daily-digest sup a {
-	padding: 0 .4rem;
+	margin-inline-end: .4rem;
 	background: var(--freshtiles-accent-soft);
-	display: inline-flex;
 	box-sizing: border-box;
-	min-width: 1.6rem;
 	height: 1.6rem;
-	font-size: .85rem;
-	font-weight: 600;
 	text-decoration: none;
 	vertical-align: middle;
-	align-items: center;
-	justify-content: center;
 	border-radius: var(--freshtiles-radius-sm);
 	transition: var(--freshtiles-tint);
+}
+
+.content .daily-digest sup a[title] {
+	padding: 0 .5rem;
+	display: inline-block;
+	min-width: 1.6rem;
+	max-width: min(16rem, 100% - 2rem - 1px);
+	overflow: hidden;
+	font-size: .8rem;
+	font-weight: 600;
+	line-height: 1.6rem;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .content .daily-digest sup a:not([title]) {
 	--freshtiles-glyph: var(--freshtiles-icon-link);
 
-	margin-inline-start: 2px;
-	padding: 0;
-	background: var(--freshtiles-surface-2);
+	display: inline-flex;
+	width: 1.6rem;
 	color: var(--freshtiles-text-muted);
 	font-size: 0;
+	align-items: center;
+	justify-content: center;
 }
 
 .content .daily-digest sup a:not([title])::before {
@@ -2502,8 +2514,19 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	height: .85rem;
 }
 
-.content .daily-digest sup a + a[title] {
-	margin-inline-start: .4rem;
+/* Two halves of one button. The name keeps the space for the icon free and the icon adds
+ * no width, so that a line never ends between them. */
+
+.content .daily-digest sup a[title]:has(+ a:not([title])) {
+	margin-inline-end: calc(2rem + 1px);
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.content .daily-digest sup a[title] + a:not([title]) {
+	margin-inline-start: -2rem;
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
 }
 
 .content .daily-digest sup a:hover {
@@ -2511,7 +2534,7 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	color: var(--freshtiles-on-accent);
 }
 
-/* Inside, as the next one is only 2px away */
+/* Inside, as the other half is only 1px away */
 .content .daily-digest sup a:focus-visible {
 	outline-offset: -2px;
 }

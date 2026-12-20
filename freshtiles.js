@@ -9,6 +9,7 @@
  * - page heading with unread counter in the toolbar
  * - closes the reading pane with Esc, the close button or a click outside
  * - opens articles linked in another one (in a digest, for example) on top of it
+ * - names the feeds in the citations of the extension Daily Digest
  * - switches filters, feeds, categories and searches without a reload
  */
 /* globals context, enforce_referrer_allowlist, init_column_categories, init_load_more, load_more, mark_read_queue,
@@ -124,6 +125,22 @@
 		}
 		sizes.observe(el);
 		el.querySelectorAll(THUMB).forEach(checkThumb);
+		nameSources(el);
+	}
+
+	/**
+	 * Daily Digest cites articles by number and names the feeds only in the list of
+	 * sources at the end. Citations that are missing there keep their number.
+	 * @param {HTMLElement} el
+	 */
+	function nameSources(el) {
+		const feeds = new Map();
+		el.querySelectorAll('.daily-digest details ul a').forEach((a) => {
+			feeds.set(a.href, a.closest('ul').previousElementSibling?.querySelector('strong')?.textContent);
+		});
+		el.querySelectorAll('.daily-digest sup a[title]').forEach((a) => {
+			a.textContent = feeds.get(a.href) || a.textContent;
+		});
 	}
 
 	/**
