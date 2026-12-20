@@ -345,6 +345,7 @@
 
 	/**
 	 * Whether the address is a normal view of this instance (feed, category, filter).
+	 * Extensions can offer one under their own controller, its action is “normal” as well.
 	 * @param {URL} url
 	 * @returns {boolean}
 	 */
@@ -352,7 +353,7 @@
 		const c = url.searchParams.get('c');
 		const a = url.searchParams.get('a');
 		return url.origin === location.origin && url.pathname === location.pathname &&
-			(!c || c === 'index') && (!a || a === 'normal');
+			(a === 'normal' || (!a && (!c || c === 'index')));
 	}
 
 	/**
