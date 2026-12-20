@@ -12,7 +12,7 @@ Dark and light.
 
 ## Features
 
-- Tiles are as tall as their content and stay in chronological order, row by row.
+- Tiles are as tall as their content and keep their order, row by row.
   The first article of a day becomes a wide feature tile if its image is large
   enough and the grid has at least three columns.
 - If the thumbnail of a feed is too small for its tile, a larger image from the
