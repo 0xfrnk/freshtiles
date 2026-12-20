@@ -8,6 +8,7 @@
  * - feature tile: the first article image of a day becomes a wide tile
  * - page heading with unread counter in the toolbar
  * - closes the reading pane with Esc, the close button or a click outside
+ * - opens articles linked in another one (in a digest, for example) on top of it
  * - switches filters, feeds, categories and searches without a reload
  */
 /* globals context, enforce_referrer_allowlist, init_column_categories, init_load_more, load_more, mark_read_queue,
@@ -29,8 +30,8 @@
 
 	/** Texts that FreshRSS does not provide; languages without an entry get English. */
 	const TEXTS = {
-		de: { unread: 'ungelesen', close: 'Schließen (Esc)' },
-		en: { unread: 'unread', close: 'Close (Esc)' },
+		de: { unread: 'ungelesen', close: 'Schließen (Esc)', back: 'Zurück (Esc)' },
+		en: { unread: 'unread', close: 'Close (Esc)', back: 'Back (Esc)' },
 	};
 	const texts = TEXTS[lang.split('-')[0]] ?? TEXTS.en;
 
@@ -40,6 +41,11 @@
 	let sizes = null;
 	let gap = 0;
 	let streamWidth = 0;
+	/**
+	 * An article on top of the one that links to it
+	 * @type {{article: HTMLElement, below: HTMLElement}|null}
+	 */
+	let over = null;
 
 	/**
 	 * Checks a thumbnail as soon as it is loaded or has failed: if the tile enlarges it, a
@@ -133,15 +139,114 @@
 
 	/** @returns {HTMLElement|null} the article opened in the reading pane */
 	function activeArticle() {
-		return document.querySelector(':is(#stream.normal, #panel) > .flux.active');
+		return over?.article ?? document.querySelector(':is(#stream.normal, #panel) > .flux.active');
 	}
 
-	/** Closes the open article with FreshRSS’ own toggle. */
+	/** Closes the open article with FreshRSS’ own toggle, or the one on top. */
 	function closeArticle() {
+		if (over) {
+			endOver();
+			return;
+		}
 		const header = activeArticle()?.querySelector('.flux_header');
 		if (header) {
 			header.click();
 		}
+	}
+
+	/** The close button leads back as long as another article lies below. */
+	function labelClose() {
+		const close = document.querySelector('.freshtiles-close');
+		close.title = over ? texts.back : texts.close;
+		close.setAttribute('aria-label', close.title);
+	}
+
+	/**
+	 * Address of the article behind a clicked link, if it belongs to this instance. Such
+	 * links search for the ID of the article.
+	 * @param {MouseEvent} e
+	 * @returns {URL|null}
+	 */
+	function linkedArticle(e) {
+		const link = e.target instanceof Element && e.target.closest('.flux.active .content .text a[href]');
+		if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !URL.canParse(link.href)) {
+			return null;
+		}
+		const url = new URL(link.href);
+		return isStreamUrl(url) && /^e:\d+$/.test(url.searchParams.get('search')) ? url : null;
+	}
+
+	/**
+	 * Opens an article on top of the open one. If it is not part of the view, it comes from
+	 * the server and stays in the page without a tile for as long as it is open.
+	 * @param {URL} url
+	 */
+	async function openOver(url) {
+		const below = over?.below ?? activeArticle();
+		const id = 'flux_' + url.searchParams.get('search').slice(2);
+		let article = document.getElementById(id);
+		if (!article) {
+			try {
+				url.searchParams.set('a', 'normal');
+				const res = await fetch(url, { credentials: 'same-origin' });
+				const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+				article = document.adoptNode(doc.getElementById(id));
+			} catch {
+				location.href = url; // Shows what FreshRSS has to say about it
+				return;
+			}
+			article.classList.add('freshtiles-guest');
+		}
+		// Meanwhile closed, or clicked twice
+		if (!below.classList.contains('active') || over?.article.id === id) {
+			return;
+		}
+		if (over) {
+			endOver();
+		}
+		if (!article.isConnected) {
+			if (typeof enforce_referrer_allowlist === 'function') {
+				enforce_referrer_allowlist(article);
+			}
+			below.after(article);
+		}
+		// FreshRSS closes the current article when opening another; without the mark it stays open
+		below.classList.remove('current');
+		over = { article, below };
+		article.classList.add('freshtiles-over');
+		article.querySelector('.flux_header').click();
+		overClosed.observe(article, { attributeFilter: ['class'] });
+		labelClose();
+	}
+
+	/** FreshRSS can close the article on top as well, with its shortcuts for example. */
+	const overClosed = new MutationObserver(() => {
+		if (over && !over.article.classList.contains('active')) {
+			endOver();
+		}
+	});
+
+	/** Closes the article on top and leaves the one below open. */
+	function endOver() {
+		const { article, below } = over;
+		over = null;
+		overClosed.disconnect();
+		article.classList.remove('active', 'current', 'freshtiles-over');
+		// A shortcut may have opened another article instead
+		const other = stream.querySelector(':scope > .flux.current');
+		if (!other) {
+			below.classList.add('current');
+		} else if (other !== below) {
+			below.classList.remove('active');
+		}
+		if (article.classList.contains('freshtiles-guest')) {
+			settleMarks().catch(() => {}).then(() => {
+				if (over?.article !== article) {
+					article.remove();
+				}
+			});
+		}
+		labelClose();
 	}
 
 	/**
@@ -338,6 +443,8 @@
 		if (typeof enforce_referrer_allowlist === 'function') {
 			enforce_referrer_allowlist(fresh);
 		}
+		over = null;
+		labelClose();
 		// As on page load: measure in the normal grid, then switch
 		stream.className = fresh.className;
 		stream.replaceChildren(...fresh.childNodes);
@@ -444,10 +551,9 @@
 		const close = document.createElement('button');
 		close.type = 'button';
 		close.className = 'freshtiles-close';
-		close.title = texts.close;
-		close.setAttribute('aria-label', texts.close);
 		close.addEventListener('click', closeArticle);
 		document.body.append(close);
+		labelClose();
 
 		// The arrows of FreshRSS: remember the open article before their own handler
 		// runs (capture), compare afterwards (bubbling).
@@ -482,7 +588,11 @@
 
 		// The dimmed background is a pseudo-element of body or of the window.
 		document.addEventListener('click', (e) => {
-			if ((e.target === document.body || e.target === stream) && activeArticle()) {
+			const url = linkedArticle(e);
+			if (url) {
+				e.preventDefault();
+				openOver(url);
+			} else if ((e.target === document.body || e.target === stream) && activeArticle()) {
 				closeArticle();
 			}
 		});

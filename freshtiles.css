@@ -100,6 +100,8 @@
 	--freshtiles-window-y: 1.5rem;
 	--freshtiles-window-pad: 1.5rem;
 	--freshtiles-reader-gap: .35rem;
+	/* Space for the arrows and the close button */
+	--freshtiles-reader-room: calc(3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap));
 
 	--freshtiles-ease: cubic-bezier(.2, .8, .2, 1);
 	--freshtiles-fast: .15s;
@@ -2129,7 +2131,7 @@ html:has(:is(#stream.normal, #panel) > .flux.active) {
 	top: 0;
 	z-index: 2;
 	/* room on the right for arrows and close button (.freshtiles-close) */
-	padding: .55rem calc(2.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap)) .55rem 1.25rem;
+	padding: .55rem calc(2.1rem + var(--freshtiles-reader-room)) .55rem 1.25rem;
 	background: color-mix(in srgb, var(--freshtiles-surface) 82%, transparent);
 	backdrop-filter: var(--freshtiles-glass);
 	border-bottom: 1px solid var(--freshtiles-border);
@@ -2306,6 +2308,45 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 #overlay .close:active::before,
 #slider .toggle_aside:active {
 	scale: var(--freshtiles-press);
+}
+
+/* An article opened from a link in another one lies on top of it, slightly narrower. Instead
+ * of the arrows and the close button there is only the way back (freshtiles.js). */
+
+:is(#stream.normal, #panel) > .flux.freshtiles-over {
+	--freshtiles-reader-room: var(--freshtiles-reader-btn);
+}
+
+:is(#stream.normal, #panel) > .flux.freshtiles-over > .flux_content {
+	width: min(max(var(--freshtiles-content-w) + 8rem, 48rem) - 3rem, 100vw);
+	z-index: 125;
+}
+
+/* A click on the edge of the one below counts as a click outside */
+:is(#stream.normal, #panel):has(> .flux.freshtiles-over) > .flux.active:not(.freshtiles-over) > .flux_content {
+	pointer-events: none;
+}
+
+body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) #nav_entries {
+	visibility: hidden;
+}
+
+body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close {
+	--freshtiles-glyph: var(--freshtiles-icon-arrow-up);
+}
+
+body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close::before {
+	rotate: -90deg /*rtl:90deg*/;
+}
+
+/* Not part of the view, so without a tile */
+:is(#stream.normal, #panel) > .flux.freshtiles-guest {
+	position: absolute;
+	visibility: hidden;
+}
+
+:is(#stream.normal, #panel) > .flux.freshtiles-guest > .flux_content {
+	visibility: visible;
 }
 
 /*=== Article text (reading pane and reader view) */
@@ -3213,7 +3254,7 @@ body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .f
 	}
 
 	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer {
-		padding: .35rem calc(1.1rem + 3 * var(--freshtiles-reader-btn) + 2 * var(--freshtiles-reader-gap)) .35rem .4rem;
+		padding: .35rem calc(1.1rem + var(--freshtiles-reader-room)) .35rem .4rem;
 	}
 
 	:is(#stream.normal, #panel) > .flux.active > .flux_content > footer .bottom {
