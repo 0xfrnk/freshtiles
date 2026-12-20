@@ -4,15 +4,9 @@ A theme for [FreshRSS](https://github.com/FreshRSS/FreshRSS): your feeds as a
 masonry grid of tiles, articles in a reading pane that slides in from the side.
 Dark and light.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="screenshots/grid-light.webp">
-  <img src="screenshots/grid-dark.webp" alt="Article grid with a large feature tile and smaller tiles next to it">
-</picture>
+<img src="screenshots/grid-dark.webp" alt="Article grid in the dark variant, with a large feature tile and smaller tiles next to it" width="49%"> <img src="screenshots/grid-light.webp" alt="The same article grid in the light variant" width="49%">
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="screenshots/reader-light.webp">
-  <img src="screenshots/reader-dark.webp" alt="Reading pane with an open article over the dimmed grid">
-</picture>
+<img src="screenshots/reader-dark.webp" alt="Reading pane in the dark variant, with an open article over the dimmed grid" width="49%"> <img src="screenshots/reader-light.webp" alt="The same reading pane in the light variant" width="49%">
 
 <img src="screenshots/mobile-light.webp" alt="Single-column layout on a phone" width="300">
 
