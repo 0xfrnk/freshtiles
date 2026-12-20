@@ -95,7 +95,7 @@
 	 * @param {number} [height]
 	 */
 	function fit(el, height) {
-		if (!el.isConnected || el.parentElement !== stream) {
+		if (el.parentElement !== stream) {
 			return;
 		}
 		const h = height ?? el.getBoundingClientRect().height;
@@ -165,10 +165,7 @@
 			endOver();
 			return;
 		}
-		const header = activeArticle()?.querySelector('.flux_header');
-		if (header) {
-			header.click();
-		}
+		activeArticle()?.querySelector('.flux_header').click();
 	}
 
 	/** The close button leads back as long as another article lies below. */
@@ -205,7 +202,7 @@
 		if (!article) {
 			try {
 				url.searchParams.set('a', 'normal');
-				const res = await fetch(url, { credentials: 'same-origin' });
+				const res = await fetch(url);
 				const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
 				article = document.adoptNode(doc.getElementById(id));
 			} catch {
@@ -333,9 +330,7 @@
 	 * replaced. If anything unexpected happens, or if the browser does not support the
 	 * Navigation API, the page loads normally.
 	 * To turn this off: localStorage.setItem('freshtiles-nav', 'off').
-	 * Uses globals from FreshRSS’ main.js: context, pending_entries, mark_read_queue,
-	 * send_mark_queue_tick, send_mark_read_queue_timeout, load_more, init_load_more,
-	 * init_column_categories, toggle_bigMarkAsRead_button, enforce_referrer_allowlist, toggle_aside_click. */
+	 * Uses the globals from FreshRSS’ main.js that are listed at the top. */
 
 	/** Stay in the toolbar: FreshRSS binds events directly to them */
 	const NAV_KEEP = '#nav_menu_toggle_aside, #nav_menu_actualize, .freshtiles-heading';
@@ -508,7 +503,7 @@
 			if (loadingMore()) {
 				throw new Error('load more');
 			}
-			const res = await fetch(e.destination.url, { credentials: 'same-origin', signal: e.signal });
+			const res = await fetch(e.destination.url, { signal: e.signal });
 			if (!res.ok || !isStreamUrl(new URL(res.url))) {
 				throw new Error('response');
 			}
@@ -561,7 +556,6 @@
 		if (aside) {
 			new MutationObserver(updateHeading).observe(aside, {
 				subtree: true,
-				attributes: true,
 				attributeFilter: ['data-unread', 'class'],
 			});
 		}
