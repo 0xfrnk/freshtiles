@@ -173,6 +173,18 @@ html:not(.freshtiles-ready) #global {
 	animation: freshtiles-hold var(--freshtiles-hold) step-end;
 }
 
+/* No transitions until then either: FreshRSS loads its scripts async, so the page can be
+ * ready before the stylesheets. Links, for example, would then fade from the blue of the
+ * browser to the colours of the theme. */
+
+@media (scripting: enabled) {
+	html:not(.freshtiles-ready) *,
+	html:not(.freshtiles-ready) ::before,
+	html:not(.freshtiles-ready) ::after {
+		transition: none !important;
+	}
+}
+
 html,
 body {
 	background: var(--freshtiles-bg);
