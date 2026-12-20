@@ -108,6 +108,9 @@ write summaries of new articles (written for version 0.4.1):
   leads back to the same place.
 - An icon next to the name opens the original. It replaces the word “Original”.
 
+[Front Page](https://github.com/0xfrnk/xExtension-FrontPage) adds a front page with the
+latest articles of each category. It brings its own styles for this theme.
+
 ## Customising
 
 Colours, radii, spacing and transition times are CSS variables named `--freshtiles-*`
