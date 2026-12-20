@@ -118,6 +118,7 @@
 	--freshtiles-icon-done: url("icons/done.svg");
 	--freshtiles-icon-up: url("icons/up.svg");
 	--freshtiles-icon-down: url("icons/down.svg");
+	--freshtiles-icon-link: url("icons/link.svg");
 
 	/* Variables of the base stylesheet frss.css */
 	--frss-font-color-dark: var(--freshtiles-text);
@@ -1103,7 +1104,7 @@ img.icon[src*="/sort-up.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons
 
 img.icon[src*="/refresh.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/refresh.svg"); }
 
-img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/link.svg"); }
+img.icon[src*="/link.svg"] { --freshtiles-on: ; --freshtiles-icon: var(--freshtiles-icon-link); }
 
 img.icon[src*="/share.svg"] { --freshtiles-on: ; --freshtiles-icon: url("icons/share.svg"); }
 
@@ -1122,6 +1123,7 @@ summary::before,
 .nav_menu .nav_menu_read_all .read_all::before,
 #new-article > a::before,
 #stream > .prompt::before,
+.content .daily-digest sup a:not([title])::before,
 body:has(:is(#stream.normal, #panel) > .flux.active) :is(#nav_entries button, .freshtiles-close)::before {
 	background: currentColor;
 	width: 1rem;
@@ -2457,6 +2459,61 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 
 .flux_content .content a:hover {
 	text-decoration-color: var(--freshtiles-accent);
+}
+
+/* Citations in the summaries of the extension Daily Digest: the number opens the article
+ * here, the icon the original. The brackets and the word behind the icon have no size.
+ * Only the number has a title; FreshRSS adds rel to both on click. */
+
+.content .daily-digest sup:has(a[title]) {
+	font-size: 0;
+	vertical-align: .3rem;
+}
+
+.content .daily-digest sup a {
+	padding: 0 .4rem;
+	background: var(--freshtiles-accent-soft);
+	display: inline-flex;
+	box-sizing: border-box;
+	min-width: 1.6rem;
+	height: 1.6rem;
+	font-size: .85rem;
+	font-weight: 600;
+	text-decoration: none;
+	vertical-align: middle;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--freshtiles-radius-sm);
+	transition: var(--freshtiles-tint);
+}
+
+.content .daily-digest sup a:not([title]) {
+	--freshtiles-glyph: var(--freshtiles-icon-link);
+
+	margin-inline-start: 2px;
+	padding: 0;
+	background: var(--freshtiles-surface-2);
+	color: var(--freshtiles-text-muted);
+	font-size: 0;
+}
+
+.content .daily-digest sup a:not([title])::before {
+	width: .85rem;
+	height: .85rem;
+}
+
+.content .daily-digest sup a + a[title] {
+	margin-inline-start: .4rem;
+}
+
+.content .daily-digest sup a:hover {
+	background: var(--freshtiles-accent);
+	color: var(--freshtiles-on-accent);
+}
+
+/* Inside, as the next one is only 2px away */
+.content .daily-digest sup a:focus-visible {
+	outline-offset: -2px;
 }
 
 .flux_content .content :is(img, video, iframe) {

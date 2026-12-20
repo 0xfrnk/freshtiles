@@ -97,6 +97,17 @@ trouble, you can turn it off for your browser: open the browser console (F12), r
 `localStorage.setItem('freshtiles-nav', 'off')` and reload the page. To turn it back
 on, run `localStorage.removeItem('freshtiles-nav')` and reload again.
 
+## Extensions
+
+The theme has additions for
+[Daily Digest](https://github.com/stdAri/xExtension-DailyDigest), which has an AI
+write summaries of new articles (written for version 0.4.1):
+
+- The numbers in a summary open the article on top of it instead of in a new tab.
+  Closing it leads back to the same place in the summary.
+- The numbers and the links to the original are buttons that are easier to hit. An
+  icon replaces the word “Original”.
+
 ## Customising
 
 Colours, radii, spacing and transition times are CSS variables named `--freshtiles-*`
