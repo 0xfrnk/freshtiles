@@ -743,6 +743,13 @@ input[type="file"] {
 	order: 1;
 }
 
+/* Same place for the result of sharing to the clipboard; frss.css puts it on the label */
+.item.share button:is(.ok, .error)::before {
+	color: var(--freshtiles-accent-text);
+	left: auto;
+	right: .75rem;
+}
+
 /* Line between two groups; not a border, which the rounded corners of the row would bend */
 .dropdown-menu > .item.separator,
 .dropdown-section ~ .dropdown-section {
