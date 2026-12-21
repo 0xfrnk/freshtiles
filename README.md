@@ -17,6 +17,8 @@ Dark and light.
   enough and the grid has at least three columns.
 - If the thumbnail of a feed is too small for its tile, a larger image from the
   article takes its place.
+- If a feed supplies the image of an article twice, as a thumbnail and in full size,
+  only the larger one appears below the text.
 - Articles open in a reading pane with a progress line. Close it with Esc, the
   × button or a click next to it; the arrows go to the previous and next article.
 - If an article links to another one in your FreshRSS, that one opens on top of it.

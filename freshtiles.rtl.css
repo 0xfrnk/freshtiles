@@ -2606,6 +2606,13 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	}
 }
 
+/* FreshRSS appends both the thumbnail of a feed and its image, usually the same picture in
+ * two sizes. Keep the image, which also has the credits. */
+
+.content .enclosure:has(> .enclosure-content > .enclosure-thumbnail):has(+ .enclosure > .enclosure-content > img) {
+	display: none;
+}
+
 .content hr {
 	margin: 2rem 0;
 	background: var(--freshtiles-border-strong);
