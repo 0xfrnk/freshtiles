@@ -3160,14 +3160,6 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	}
 }
 
-/* Actions only on hover or via keyboard; unread marks and favourites stay visible */
-
-@media (min-width: 1600px) and (hover: hover) {
-	:is(#stream.normal, #panel) .flux .flux_header > .item:is(.manage, .labels, .share, .link) {
-		opacity: 0;
-	}
-}
-
 /*=== Medium width: leave room for the heading in the toolbar */
 
 @media (max-width: 1279px) {
