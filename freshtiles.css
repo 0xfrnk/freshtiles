@@ -2640,23 +2640,60 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	margin: 0;
 	padding: 0;
 	display: inline-flex;
+	position: relative; /* on mobile, the menu with further tags is placed relative to it */
 	flex-wrap: wrap;
 	gap: .35rem;
 	list-style: none;
 }
 
-.flux_content .content > footer .list-tags .item a {
-	padding: .15rem .6rem;
-	background: var(--freshtiles-surface-2);
-	display: inline-block;
+.flux_content .content > footer .list-tags a {
 	color: var(--freshtiles-text-muted);
-	border-radius: var(--freshtiles-radius-pill);
 	text-decoration: none;
 }
 
-.flux_content .content > footer .list-tags .item a:hover {
-	background: var(--freshtiles-surface-3);
+.flux_content .content > footer .list-tags a:hover {
 	color: var(--freshtiles-text);
+}
+
+/* No chips in the menu with further tags, and its .dropdown-close stays invisible */
+.flux_content .content > footer .list-tags > .item > a,
+.flux_content .content > footer .list-tags .dropdown-toggle {
+	padding: .15rem .6rem;
+	background: var(--freshtiles-surface-2);
+	border-radius: var(--freshtiles-radius-pill);
+}
+
+.flux_content .content > footer .list-tags > .item > a:hover,
+.flux_content .content > footer .list-tags .dropdown-toggle:hover {
+	background: var(--freshtiles-surface-3);
+}
+
+/* Centres the arrow in its chip, in line with the tags */
+.flux_content .content > footer .list-tags .dropdown {
+	vertical-align: baseline;
+}
+
+.flux_content .content > footer .list-tags .dropdown-toggle .icon {
+	margin: 0;
+	vertical-align: -.15em;
+}
+
+/* In the reading pane the menu opens upwards: below the tags the article ends, and the pane
+ * does not scroll under an open menu, as .dropdown-close catches the wheel */
+
+:is(#stream.normal, #panel) > .flux.active .list-tags .dropdown-menu {
+	margin: 0 0 .4rem;
+	max-height: 13rem; /* fits above the tags even if the article has no text */
+	bottom: 100%;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	transform-origin: bottom right;
+}
+
+/* On mobile, frss.css points to a menu below the button */
+:is(#stream.normal, #panel) > .flux.active .list-tags .dropdown-toggle::after {
+	display: none;
 }
 
 /*=== End of the list: “Load more” and “Mark all as read” */
