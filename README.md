@@ -102,6 +102,12 @@ write summaries of new articles (written for version 0.4.1):
   leads back to the same place.
 - An icon next to the name opens the original. It replaces the word “Original”.
 
+[Af_Readability](https://github.com/Niehztog/freshrss-af-readability) fetches the full
+text of an article, but not the styles of the website, so an image gallery may arrive as a
+bulleted list (seen with version 0.6). The theme shows the images without bullets and
+their captions below them instead of behind a toggle; older browsers keep the toggle.
+This works for any article with such a gallery, with or without the extension.
+
 [Front Page](https://github.com/0xfrnk/xExtension-FrontPage) adds a front page with the
 latest articles of each category. It brings its own styles for this theme.
 

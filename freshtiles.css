@@ -2587,6 +2587,25 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	margin: .35em 0;
 }
 
+/* The gallery of a website arrives without its styles, as a list of images */
+.flux_content .content ul:has(> li > figure) {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* A caption behind a toggle with icons: always shown instead; older browsers keep the toggle */
+
+@supports selector(::details-content) {
+	.flux_content .content figcaption > details:has(> summary svg) > summary {
+		display: none;
+	}
+
+	.flux_content .content figcaption > details:has(> summary svg)::details-content {
+		content-visibility: visible;
+	}
+}
+
 .content hr {
 	margin: 2rem 0;
 	background: var(--freshtiles-border-strong);
