@@ -2568,6 +2568,16 @@ body:has(:is(#stream.normal, #panel) > .flux.freshtiles-over) .freshtiles-close:
 	height: auto;
 }
 
+/* Unlike images and videos, an iframe does not keep the ratio of its size attributes */
+.flux_content .content iframe:is([src*="//www.youtube"], [src*="//player.vimeo.com/"]) {
+	height: auto;
+	aspect-ratio: 16 / 9;
+}
+
+.flux_content .content iframe[width][height]:not([width*="%"], [height*="%"]) {
+	aspect-ratio: attr(width type(<number>), 16) / attr(height type(<number>), 9);
+}
+
 .flux_content .content figure {
 	margin: 1.75rem 0;
 }
